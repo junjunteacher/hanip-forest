@@ -1,0 +1,7 @@
+{
+  "appId": "com.junjunt.hanipsup",
+  "appName": "한입숲",
+  "webDir": "www",
+  "backgroundColor": "#FBF6EA",
+  "android": { "allowMixedContent": false }
+}

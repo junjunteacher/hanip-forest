@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>한입숲 · 편식 식단 기록과 한입 도전</title>
+<meta name="description" content="편식을 고치려 하지 않고, 아이가 잘 먹는 음식에서 한 가지씩만 바꿔 한 입씩 넓혀 가는 식단 기록 앱">
+<meta name="theme-color" content="#1F6B4F">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="한입숲">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --bg:#FBF6EA; --card:#FFFDF8; --line:#ECE4D1; --ink:#2A2B25; --muted:#7D7A6D;
+  --sage:#CFDAB2; --sage2:#E8EED8; --sage3:#F3F6EA; --green:#1F6B4F; --green2:#2E8463; --greenD:#154C38;
+  --night:#1B2B23; --night2:#243A2E; --pink:#F2A9A0; --cream:#FFF5DC; --gold:#F2C66B; --red:#C8433A;
+  --g-G:#E9C46A; --g-P:#E08E6D; --g-V:#7FB77E; --g-F:#F2A7B5; --g-M:#9DB9D9;
+  --r:20px; --shadow:0 2px 0 rgba(60,50,20,.04),0 8px 24px rgba(60,50,20,.07);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#EFE8D6;color:var(--ink);font-family:"Pretendard Variable",Pretendard,"Noto Sans KR",system-ui,sans-serif;font-size:15px;line-height:1.5;word-break:keep-all}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+#app{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;background:var(--bg);position:relative;padding-bottom:calc(84px + env(safe-area-inset-bottom));box-shadow:0 0 40px rgba(0,0,0,.06)}
+/* header */
+.hd{position:sticky;top:0;z-index:20;background:rgba(251,246,234,.92);backdrop-filter:blur(10px);display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid transparent}
+.hd .logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:19px;letter-spacing:-.5px;color:var(--greenD)}
+.hd .kid{margin-left:auto;display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 6px;font-weight:600;font-size:14px}
+.hd .kid .av{width:26px;height:26px;border-radius:50%;background:var(--sage2);display:grid;place-items:center;font-size:14px}
+.stamp{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid var(--red);outline:1px solid var(--red);outline-offset:2px;color:var(--red);border-radius:6px;padding:1px 5px;font-size:8.5px;line-height:1.05;font-weight:800;transform:rotate(-8deg);letter-spacing:.2px;opacity:.88;font-family:"Noto Serif KR",serif;white-space:nowrap}
+.stamp b{font-size:10px}
+/* layout */
+main{padding:6px 16px 24px}
+.sec-t{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 10px}
+.sec-t h2{margin:0;font-size:17px;letter-spacing:-.4px}
+.sec-t small{color:var(--muted);font-size:13px}
+.eyebrow{color:var(--green2);font-weight:700;font-size:12.5px;letter-spacing:.2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+.card+.card{margin-top:10px}
+.muted{color:var(--muted)}
+.row{display:flex;align-items:center;gap:8px}
+.wrap{flex-wrap:wrap}
+.grow{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:14px;padding:12px 16px;font-weight:700;background:var(--sage2);color:var(--greenD);transition:transform .08s}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--green);color:#fff}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.sm{padding:7px 12px;font-size:13px;border-radius:11px}
+.btn.block{width:100%}
+.btn.warn{background:#F8E3DF;color:var(--red)}
+.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font-size:13.5px;font-weight:600;margin:3px 3px 3px 0}
+.chip.on{background:var(--green);border-color:var(--green);color:#fff}
+.chip.soft{background:var(--sage3);border-color:var(--sage2)}
+.chip .x{opacity:.6;margin-left:2px}
+.gdot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--sage2);color:var(--greenD)}
+input[type=text],input[type=search],input[type=month],input[type=date],select,textarea{width:100%;border:1px solid var(--line);background:#fff;border-radius:13px;padding:11px 13px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--green2);box-shadow:0 0 0 3px rgba(46,132,99,.12)}
+label.lb{display:block;font-weight:700;font-size:13.5px;margin:14px 2px 6px}
+/* greeting */
+.greet{display:flex;gap:12px;align-items:flex-end}
+.bubble{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px 18px 18px 6px;padding:12px 14px;box-shadow:var(--shadow);flex:1}
+.bubble .who{font-size:12px;font-weight:700;color:var(--green2)}
+.bubble p{margin:2px 0 0;font-weight:600;letter-spacing:-.2px}
+.mascot{flex:none;filter:drop-shadow(0 4px 6px rgba(60,50,20,.12))}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.bob{animation:bob 3s ease-in-out infinite}
+/* week */
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center}
+.week .d{border-radius:14px;padding:8px 0 6px;background:var(--sage3)}
+.week .d.today{outline:2px solid var(--green2)}
+.week .d small{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
+.week .d .s{font-size:19px;height:24px;line-height:24px}
+/* meals */
+.meal{display:flex;gap:12px;align-items:flex-start}
+.thumb{width:64px;height:64px;border-radius:14px;background:var(--sage2);flex:none;overflow:hidden;display:grid;place-items:center;font-size:26px}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.amt{font-size:11px;font-weight:700;color:var(--muted);margin-left:2px}
+/* ladder */
+.ladder{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}
+.rung{text-align:center;font-size:10.5px;color:var(--muted);font-weight:600}
+.rung .c{height:34px;border-radius:11px;background:var(--sage3);border:1px dashed var(--sage);display:grid;place-items:center;font-size:17px;margin-bottom:3px;filter:grayscale(1);opacity:.55}
+.rung.done .c{background:var(--sage2);border:1px solid var(--sage);filter:none;opacity:1}
+.rung.best .c{background:var(--green);border-color:var(--green);box-shadow:0 0 0 3px rgba(46,132,99,.18)}
+.stepbtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:15px;padding:11px 14px;margin-top:7px;font-weight:700}
+.stepbtn .n{width:34px;height:34px;border-radius:11px;background:var(--sage3);display:grid;place-items:center;font-size:18px;flex:none}
+.stepbtn small{display:block;font-weight:500;color:var(--muted);font-size:12.5px}
+.stepbtn.on{border-color:var(--green);background:var(--sage3);box-shadow:0 0 0 2px var(--green) inset}
+/* forest */
+.forest{background:radial-gradient(120% 90% at 50% 0%,#2E4A3B 0%,var(--night) 70%);color:#F3EFD9;border-radius:24px;padding:18px 16px 14px;position:relative;overflow:hidden}
+.forest h3{margin:2px 0 2px;font-size:18px;letter-spacing:-.4px}
+.forest .sub{color:#C9D3B8;font-size:13px}
+.trees{display:flex;flex-wrap:wrap;gap:2px 4px;margin-top:12px;align-items:flex-end;min-height:80px}
+.tree{display:flex;flex-direction:column;align-items:center;width:58px}
+.tree span{font-size:10.5px;color:#DDE5CC;text-align:center;line-height:1.2;margin-top:2px;max-width:58px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tree.new span{color:var(--gold);font-weight:700}
+.star{position:absolute;width:3px;height:3px;border-radius:50%;background:#FFF8D8;opacity:.7}
+/* groups */
+.gcard{display:flex;gap:12px;align-items:flex-start}
+.gicon{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;flex:none}
+.days{display:flex;gap:3px;margin-top:8px;flex-wrap:wrap}
+.days i{width:12px;height:12px;border-radius:4px;background:var(--sage3);border:1px solid var(--line)}
+.status{font-weight:800;font-size:13px}
+.seg{display:flex;background:var(--sage3);border-radius:13px;padding:3px;gap:3px}
+.seg button{flex:1;padding:8px 6px;border-radius:10px;font-weight:700;font-size:13.5px;color:var(--muted)}
+.seg button.on{background:#fff;color:var(--greenD);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+/* photo */
+.ph{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.phbox{position:relative;aspect-ratio:1/1;border-radius:18px;border:2px dashed var(--sage);background:var(--sage3);display:grid;place-items:center;text-align:center;overflow:hidden;color:var(--greenD);font-weight:700;font-size:14px}
+.phbox img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.phbox input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.phbox .lbl{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.55);color:#fff;font-size:11.5px;border-radius:8px;padding:2px 8px;z-index:2}
+.phbox .del{position:absolute;right:6px;top:6px;z-index:3;background:rgba(0,0,0,.55);color:#fff;border-radius:50%;width:26px;height:26px}
+.item{display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.amts{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.amts button{padding:7px 0;border-radius:10px;background:var(--sage3);font-size:12px;font-weight:700;color:var(--muted)}
+.amts button.on{background:var(--green);color:#fff}
+.est{background:var(--cream);border:1px solid #F1E2B8;border-radius:16px;padding:12px 14px;margin-top:10px;font-size:14px}
+/* sense */
+.sense{display:grid;grid-template-columns:1fr auto;gap:8px 10px;align-items:center}
+.tri{display:flex;gap:4px}
+.tri button{padding:6px 9px;border-radius:10px;background:var(--sage3);font-size:12.5px;font-weight:700;color:var(--muted)}
+.tri button.on.v0{background:#F6D9D3;color:#A3392F}
+.tri button.on.v1{background:#EFE7CF;color:#6D6331}
+.tri button.on.v2{background:var(--green);color:#fff}
+.smap{display:flex;flex-wrap:wrap;gap:6px}
+.smap .chip{margin:0}
+.smap .like{background:var(--sage2);border-color:var(--sage)}
+.smap .hate{background:#FBE7E3;border-color:#F1C9C1;color:#9C3A31}
+/* nav */
+nav.tab{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:30;background:rgba(255,253,248,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 6px calc(8px + env(safe-area-inset-bottom))}
+nav.tab button{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11.5px;font-weight:700;color:#A19D8E;padding:4px 0}
+nav.tab button svg{width:24px;height:24px}
+nav.tab button.on{color:var(--green)}
+nav.tab .plus{width:50px;height:50px;border-radius:18px;background:var(--green);color:#fff;display:grid;place-items:center;margin-top:-20px;box-shadow:0 6px 16px rgba(31,107,79,.35)}
+nav.tab .plus svg{width:26px;height:26px}
+/* sheet */
+.ov{position:fixed;inset:0;background:rgba(20,28,22,.42);z-index:50;display:flex;align-items:flex-end;justify-content:center;animation:fade .18s}
+.sheet{background:var(--bg);width:100%;max-width:480px;max-height:90vh;max-height:90dvh;overflow:auto;border-radius:26px 26px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom));animation:up .22s ease-out}
+.sheet .grab{width:42px;height:5px;border-radius:9px;background:#D9D1BC;margin:4px auto 12px}
+.sheet h3{margin:4px 0 4px;font-size:19px;letter-spacing:-.4px}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}}
+.night{background:radial-gradient(130% 80% at 50% 0%,#33523F,var(--night) 75%);color:#F5F1DE;text-align:center;border-radius:26px 26px 0 0}
+.night .grab{background:#4C6555}
+.night p{color:#CFD8C0}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--greenD);color:#fff;padding:11px 18px;border-radius:14px;font-weight:700;z-index:80;box-shadow:0 8px 24px rgba(0,0,0,.2);animation:up .2s;max-width:90%}
+.cand{border:1px solid var(--line);background:#fff;border-radius:17px;padding:13px 14px;margin-top:8px}
+.cand .why{font-size:13px;color:var(--muted);margin-top:4px}
+.hint{background:var(--sage3);border-radius:15px;padding:12px 14px;font-size:13.5px}
+.hint b{color:var(--greenD)}
+.empty{text-align:center;padding:22px 10px;color:var(--muted)}
+.foot{text-align:center;color:var(--muted);font-size:12px;margin:28px 0 8px}
+/* onboarding */
+.ob{min-height:100vh;padding:calc(30px + env(safe-area-inset-top)) 22px 40px;background:var(--bg)}
+.ob h1{font-size:25px;letter-spacing:-.8px;line-height:1.3;margin:12px 0 6px}
+.dots{display:flex;gap:6px;justify-content:center;margin-bottom:10px}
+.dots i{width:7px;height:7px;border-radius:9px;background:var(--sage)}
+.dots i.on{width:20px;background:var(--green)}
+/* print */
+#print{display:none}
+@media print{
+  body{background:#fff}
+  #app,.ov,.toast{display:none!important}
+  #print{display:block;font-size:11pt;color:#111;padding:0 4mm}
+  #print h1{font-size:18pt;margin:0 0 2mm}
+  #print h2{font-size:12.5pt;margin:6mm 0 2mm;border-bottom:1.5pt solid #1F6B4F;padding-bottom:1mm;color:#154C38}
+  #print table{width:100%;border-collapse:collapse;font-size:10pt}
+  #print th,#print td{border:.6pt solid #bbb;padding:1.5mm 2mm;text-align:left;vertical-align:top}
+  #print th{background:#EEF2E3}
+  #print .note{font-size:9pt;color:#555;margin-top:6mm}
+  @page{size:A4;margin:14mm}
+}
+@media (min-width:520px){#app{margin-top:0}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="print"></div>
+<script>
+'use strict';
+/* =========================================================
+   한입숲 — made by junjunT
+   모든 기록은 이 기기 안(localStorage·IndexedDB)에만 저장됩니다.
+   ========================================================= */
+const APPVER='1.0.0';
+const GROUPS={
+  G:{n:'곡류',e:'🍚',c:'var(--g-G)',bg:'#FBF0D2',d:'밥·빵·면·감자·고구마'},
+  P:{n:'고기·생선·달걀·콩',e:'🍗',c:'var(--g-P)',bg:'#F9E1D6',d:'단백질 반찬'},
+  V:{n:'채소',e:'🥦',c:'var(--g-V)',bg:'#E2F0DE',d:'나물·채소·김·미역'},
+  F:{n:'과일',e:'🍓',c:'var(--g-F)',bg:'#FBE3E8',d:'생과일·말린 과일'},
+  M:{n:'우유·유제품',e:'🥛',c:'var(--g-M)',bg:'#E3ECF6',d:'우유·치즈·요구르트'}
+};
+const GK=['G','P','V','F','M'];
+/* 이름|식품군|식감|온도|색|맛|조리법|이모지 */
+const FOOD_RAW=`흰쌀밥|G|부드러움|따뜻함|하양|담백|찜|🍚
+주먹밥|G|쫄깃|미지근|하양|짭짤|찜|🍙
+김밥|G|쫄깃|미지근|검정|짭짤|생|🍙
+볶음밥|G|부드러움|따뜻함|노랑|짭짤|볶음|🍛
+누룽지|G|바삭|미지근|갈색|고소|구이|🍘
+흰죽|G|걸쭉|따뜻함|하양|담백|삶음|🥣
+오트밀|G|걸쭉|따뜻함|하양|담백|삶음|🥣
+식빵|G|부드러움|미지근|하양|담백|굽기|🍞
+토스트|G|바삭|따뜻함|갈색|고소|구이|🍞
+모닝빵|G|부드러움|미지근|갈색|달콤|굽기|🥐
+크래커|G|바삭|미지근|노랑|짭짤|굽기|🍘
+팬케이크|G|부드러움|따뜻함|갈색|달콤|구이|🥞
+가래떡|G|쫄깃|미지근|하양|담백|찜|🍡
+떡국|G|쫄깃|따뜻함|하양|짭짤|국물|🍲
+궁중떡볶이|G|쫄깃|따뜻함|갈색|달콤|볶음|🍢
+잔치국수|G|부드러움|따뜻함|하양|짭짤|국물|🍜
+우동|G|쫄깃|따뜻함|하양|짭짤|국물|🍜
+토마토스파게티|G|쫄깃|따뜻함|빨강|새콤|삶음|🍝
+크림파스타|G|쫄깃|따뜻함|하양|고소|삶음|🍝
+시리얼|G|바삭|차가움|노랑|달콤|생|🥣
+찐감자|G|부드러움|따뜻함|노랑|담백|찜|🥔
+감자튀김|G|바삭|따뜻함|노랑|짭짤|튀김|🍟
+감자전|G|바삭|따뜻함|노랑|고소|구이|🥔
+찐고구마|G|부드러움|따뜻함|주황|달콤|찜|🍠
+군고구마|G|촉촉|따뜻함|주황|달콤|구이|🍠
+고구마튀김|G|바삭|따뜻함|주황|달콤|튀김|🍠
+찐옥수수|G|아삭|따뜻함|노랑|달콤|찜|🌽
+만두|G|촉촉|따뜻함|하양|짭짤|찜|🥟
+군만두|G|바삭|따뜻함|갈색|짭짤|구이|🥟
+달걀프라이|P|부드러움|따뜻함|노랑|고소|구이|🍳
+스크램블에그|P|부드러움|따뜻함|노랑|담백|볶음|🍳
+삶은달걀|P|부드러움|미지근|하양|담백|삶음|🥚
+달걀찜|P|부드러움|따뜻함|노랑|담백|찜|🥚
+달걀말이|P|부드러움|따뜻함|노랑|짭짤|구이|🍳
+치킨너겟|P|바삭|따뜻함|갈색|짭짤|튀김|🍗
+닭강정|P|바삭|따뜻함|갈색|달콤|튀김|🍗
+닭가슴살|P|촉촉|따뜻함|하양|담백|삶음|🍗
+닭다리구이|P|촉촉|따뜻함|갈색|짭짤|구이|🍗
+돈가스|P|바삭|따뜻함|갈색|고소|튀김|🍖
+불고기|P|부드러움|따뜻함|갈색|달콤|볶음|🥩
+소고기구이|P|쫄깃|따뜻함|갈색|짭짤|구이|🥩
+떡갈비|P|부드러움|따뜻함|갈색|달콤|구이|🍖
+동그랑땡|P|부드러움|따뜻함|노랑|짭짤|구이|🍘
+미트볼|P|부드러움|따뜻함|갈색|달콤|찜|🧆
+햄|P|쫄깃|차가움|빨강|짭짤|생|🥓
+소시지|P|쫄깃|따뜻함|빨강|짭짤|구이|🌭
+생선까스|P|바삭|따뜻함|갈색|고소|튀김|🐟
+고등어구이|P|촉촉|따뜻함|갈색|짭짤|구이|🐟
+연어구이|P|촉촉|따뜻함|주황|고소|구이|🐟
+참치|P|부드러움|차가움|갈색|짭짤|생|🐟
+멸치볶음|P|바삭|미지근|갈색|달콤|볶음|🐟
+새우튀김|P|바삭|따뜻함|주황|고소|튀김|🍤
+어묵볶음|P|쫄깃|따뜻함|노랑|짭짤|볶음|🍢
+두부|P|부드러움|미지근|하양|담백|생|⬜
+두부부침|P|바삭|따뜻함|노랑|고소|구이|🟨
+순두부|P|부드러움|따뜻함|하양|담백|국물|🥣
+콩자반|P|쫄깃|미지근|검정|달콤|볶음|🫘
+구운김|V|바삭|미지근|검정|짭짤|구이|🟩
+오이|V|아삭|차가움|초록|담백|생|🥒
+오이피클|V|아삭|차가움|초록|새콤|생|🥒
+당근스틱|V|아삭|차가움|주황|달콤|생|🥕
+당근볶음|V|부드러움|따뜻함|주황|달콤|볶음|🥕
+브로콜리|V|부드러움|따뜻함|초록|담백|삶음|🥦
+시금치나물|V|부드러움|미지근|초록|고소|삶음|🥬
+콩나물무침|V|아삭|미지근|노랑|고소|삶음|🌱
+애호박볶음|V|부드러움|따뜻함|초록|담백|볶음|🥒
+애호박전|V|부드러움|따뜻함|노랑|짭짤|구이|🥒
+양배추|V|아삭|차가움|하양|담백|생|🥬
+양배추찜|V|부드러움|따뜻함|하양|달콤|찜|🥬
+방울토마토|V|촉촉|차가움|빨강|새콤|생|🍅
+파프리카|V|아삭|차가움|빨강|달콤|생|🫑
+버섯볶음|V|쫄깃|따뜻함|갈색|고소|볶음|🍄
+단호박찜|V|부드러움|따뜻함|주황|달콤|찜|🎃
+가지볶음|V|부드러움|따뜻함|보라|짭짤|볶음|🍆
+백김치|V|아삭|차가움|하양|새콤|생|🥬
+미역국|V|부드러움|따뜻함|초록|짭짤|국물|🍲
+무국|V|부드러움|따뜻함|하양|담백|국물|🍲
+연근조림|V|아삭|미지근|갈색|달콤|볶음|🪷
+채소전|V|바삭|따뜻함|노랑|짭짤|구이|🥞
+상추|V|아삭|차가움|초록|담백|생|🥬
+옥수수콘|V|아삭|미지근|노랑|달콤|생|🌽
+사과|F|아삭|차가움|빨강|달콤|생|🍎
+구운사과|F|부드러움|따뜻함|갈색|달콤|구이|🍎
+사과칩|F|바삭|미지근|노랑|달콤|구이|🍎
+바나나|F|부드러움|미지근|노랑|달콤|생|🍌
+딸기|F|촉촉|차가움|빨강|새콤|생|🍓
+귤|F|촉촉|차가움|주황|새콤|생|🍊
+포도|F|촉촉|차가움|보라|달콤|생|🍇
+배|F|아삭|차가움|하양|달콤|생|🍐
+수박|F|촉촉|차가움|빨강|달콤|생|🍉
+블루베리|F|촉촉|차가움|보라|새콤|생|🫐
+키위|F|부드러움|차가움|초록|새콤|생|🥝
+복숭아|F|부드러움|차가움|주황|달콤|생|🍑
+멜론|F|촉촉|차가움|초록|달콤|생|🍈
+망고|F|부드러움|차가움|노랑|달콤|생|🥭
+건포도|F|쫄깃|미지근|갈색|달콤|생|🍇
+흰우유|M|촉촉|차가움|하양|고소|생|🥛
+따뜻한우유|M|촉촉|따뜻함|하양|고소|생|🥛
+바나나우유|M|촉촉|차가움|노랑|달콤|생|🥛
+딸기우유|M|촉촉|차가움|빨강|달콤|생|🥛
+떠먹는요구르트|M|걸쭉|차가움|하양|새콤|생|🍶
+마시는요구르트|M|촉촉|차가움|하양|새콤|생|🍶
+그릭요거트|M|걸쭉|차가움|하양|새콤|생|🍶
+슬라이스치즈|M|쫄깃|차가움|노랑|짭짤|생|🧀
+스트링치즈|M|쫄깃|차가움|하양|짭짤|생|🧀
+구운치즈|M|바삭|따뜻함|노랑|고소|구이|🧀
+치즈스틱|M|바삭|따뜻함|갈색|고소|튀김|🧀
+푸딩|M|부드러움|차가움|노랑|달콤|찜|🍮
+아이스크림|M|부드러움|차가움|하양|달콤|생|🍨`;
+const ATTR=['g','tx','tp','c','f','m'];
+const DIMS={
+  tx:{n:'식감',e:'🫳',tips:['같은 음식을 바삭하게(오븐·에어프라이어) 또는 조금 더 부드럽게 익혀 보기','겉면만 살짝 다르게: 빵가루를 아주 얇게 입히거나 벗겨 보기']},
+  tp:{n:'온도',e:'🌡️',tips:['따뜻한 음식은 한 김 식혀 미지근하게 주기','차가운 음식은 실온에 잠깐 두었다가 주기']},
+  shape:{n:'모양',e:'🔺',tips:['막대 모양으로 길게 잘라 손으로 집게 하기','쿠키틀로 별·하트 모양 찍기','한 입 크기로 더 작게 자르기'],noAttr:1},
+  c:{n:'색',e:'🎨',tips:['평소 음식 옆에 새 색 재료를 아주 조금만 곁들이기','접시 색을 바꿔 보기(흰 접시 ↔ 색 접시)']},
+  f:{n:'맛',e:'👅',tips:['좋아하는 소스를 섞지 말고 옆에 따로 두기','간을 아주 조금만 바꾸기(소금 한 꼬집)']},
+  m:{n:'조리법',e:'🍳',tips:['삶은 것 → 구운 것처럼 조리법 한 가지만 바꾸기','튀김 → 오븐구이로 바꾸기']},
+  g:{n:'영양 채우기',e:'🌱',tips:['좋아하는 음식과 식감·색이 가장 비슷한, 부족한 식품군 음식부터']},
+  auto:{n:'알아서',e:'✨',tips:['가장 덜 낯선(가장 비슷한) 음식부터 고릅니다']}
+};
+const STEPS=[
+  {e:'👀',n:'보기',d:'식탁·접시 위에 있는 걸 봐요'},
+  {e:'✋',n:'만지기',d:'손이나 포크로 만져 봐요'},
+  {e:'👃',n:'냄새 맡기',d:'코 가까이 가져가요'},
+  {e:'👄',n:'입술·혀 대기',d:'입술에 대거나 핥아 봐요'},
+  {e:'🥄',n:'한 입',d:'입에 넣어 봐요(뱉어도 괜찮아요)'},
+  {e:'🍽️',n:'조금 먹기',d:'삼켜서 몇 입 먹었어요'},
+  {e:'🌳',n:'많이 먹기',d:'한 끼 반찬으로 먹었어요'}
+];
+const SENSE=[
+  {k:'tx:바삭',n:'바삭한 것'},{k:'tx:부드러움',n:'부드러운 것'},{k:'tx:쫄깃',n:'쫄깃한 것'},
+  {k:'tx:촉촉',n:'촉촉·물기 많은 것'},{k:'tx:아삭',n:'아삭한 것'},{k:'tx:걸쭉',n:'걸쭉한 것(죽·요거트)'},
+  {k:'tp:차가움',n:'차가운 음식'},{k:'tp:미지근',n:'미지근한 음식'},{k:'tp:따뜻함',n:'따뜻한 음식'},
+  {k:'c:하양',n:'하얀 음식'},{k:'c:노랑',n:'노란 음식'},{k:'c:갈색',n:'갈색 음식'},
+  {k:'c:초록',n:'초록 음식'},{k:'c:빨강',n:'빨간 음식'},{k:'c:주황',n:'주황 음식'},
+  {k:'f:새콤',n:'새콤한 맛'},{k:'f:달콤',n:'달콤한 맛'}
+];
+const SLOTS=['아침','점심','저녁','간식'];
+const AMTS=[[0,'안 먹음'],[25,'조금'],[50,'절반'],[75,'대부분'],[100,'다 먹음']];
+
+const FOODS=FOOD_RAW.trim().split('\n').map(l=>{const a=l.split('|');return{name:a[0],g:a[1],tx:a[2],tp:a[3],c:a[4],f:a[5],m:a[6],e:a[7]}});
+const FMAP={};FOODS.forEach(f=>FMAP[f.name]=f);
+
+/* ---------- 저장 ---------- */
+const KEY='hanipsup.v1';
+let S=load();
+function blank(){return{children:[],activeId:null,meals:[],trials:[],custom:[],v:1}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.children)return Object.assign(blank(),s)}catch(e){}return blank()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('저장 공간이 부족해요. 오래된 사진을 정리해 주세요.')}}
+(S.custom||[]).forEach(f=>{if(!FMAP[f.name]){FOODS.push(f);FMAP[f.name]=f}});
+function food(n){return FMAP[n]||{name:n,g:'?',e:'🍽️'}}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kid=()=>S.children.find(c=>c.id===S.activeId)||S.children[0];
+function ymd(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function addDays(s,n){const d=new Date(s+'T00:00:00');d.setDate(d.getDate()+n);return ymd(d)}
+function kDate(s){const d=new Date(s+'T00:00:00');return (d.getMonth()+1)+'월 '+d.getDate()+'일 ('+'일월화수목금토'[d.getDay()]+')'}
+function ageText(b){if(!b)return'';const [y,m]=b.split('-').map(Number);const n=new Date();let mo=(n.getFullYear()-y)*12+(n.getMonth()+1-m);if(mo<0)return'';return mo<36?mo+'개월':Math.floor(mo/12)+'살'}
+
+/* ---------- 사진(IndexedDB) ---------- */
+const IDB={db:null,
+  open(){return this.db?Promise.resolve(this.db):new Promise((res,rej)=>{const r=indexedDB.open('hanipsup',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>{this.db=r.result;res(this.db)};r.onerror=()=>rej(r.error)})},
+  async put(k,v){const db=await this.open();return new Promise(r=>{const t=db.transaction('p','readwrite');t.objectStore('p').put(v,k);t.oncomplete=()=>r()})},
+  async get(k){const db=await this.open();return new Promise(r=>{const q=db.transaction('p').objectStore('p').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})},
+  async del(k){const db=await this.open();return new Promise(r=>{const t=db.transaction('p','readwrite');t.objectStore('p').delete(k);t.oncomplete=()=>r()})}
+};
+const photoCache={};
+async function hydratePhotos(root){(root||document).querySelectorAll('img[data-ph]').forEach(async im=>{const k=im.dataset.ph;let v=photoCache[k];if(!v){v=await IDB.get(k);if(v)photoCache[k]=v}if(v){im.src=v;im.style.display=''}})}
+function compress(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const M=720;let w=im.width,h=im.height;const r=Math.min(1,M/Math.max(w,h));w=Math.round(w*r);h=Math.round(h*r);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);res(c.toDataURL('image/jpeg',.72))};im.onerror=rej;im.src=fr.result};fr.onerror=rej;fr.readAsDataURL(file)})}
+function foodPixels(url){return new Promise(res=>{const im=new Image();im.onload=()=>{const N=96,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.drawImage(im,0,0,N,N);const d=x.getImageData(0,0,N,N).data;let n=0;for(let i=0;i<d.length;i+=4){const r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);const s=mx?(mx-mn)/mx:0;const px=(i/4)%N,py=Math.floor(i/4/N);const cx=px-N/2,cy=py-N/2;if(cx*cx+cy*cy>(N*.48)**2)continue;if((s>.22&&mx>.18)||(mx<.35&&mx>.08))n++}res(n)};im.onerror=()=>res(0);im.src=url})}
+
+/* ---------- 그림 ---------- */
+function mascot(sz,mood){sz=sz||64;const m=mood||'smile';
+  const mouth=m==='wow'?'<ellipse cx="50" cy="66" rx="4.5" ry="5.5" fill="#5A3A2E"/>':m==='sleep'?'<path d="M45 66 q5 3 10 0" stroke="#5A3A2E" stroke-width="2.6" fill="none" stroke-linecap="round"/>':'<path d="M43 63 q7 7 14 0" stroke="#5A3A2E" stroke-width="2.8" fill="none" stroke-linecap="round"/>';
+  const eyes=m==='sleep'?'<path d="M34 55 q4 3 8 0M58 55 q4 3 8 0" stroke="#3B2A22" stroke-width="2.6" fill="none" stroke-linecap="round"/>':'<ellipse cx="38" cy="55" rx="3.6" ry="4.4" fill="#3B2A22"/><ellipse cx="62" cy="55" rx="3.6" ry="4.4" fill="#3B2A22"/><circle cx="39.2" cy="53.4" r="1.2" fill="#fff"/><circle cx="63.2" cy="53.4" r="1.2" fill="#fff"/>';
+  return `<svg class="mascot" width="${sz}" height="${sz}" viewBox="0 0 100 100" aria-hidden="true">
+  <path d="M40 22 q-6 -8 0 -14 q6 -6 0 -12" stroke="#C9D5AC" stroke-width="3.5" fill="none" stroke-linecap="round" transform="translate(2 8)"/>
+  <path d="M58 20 q-6 -8 0 -14" stroke="#C9D5AC" stroke-width="3.5" fill="none" stroke-linecap="round" transform="translate(2 8)"/>
+  <path d="M14 42 Q50 30 86 42 Q88 80 50 90 Q12 80 14 42Z" fill="#FFFDF6" stroke="#4A3A2E" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M15.5 48 Q50 38 84.5 48 L84 53 Q50 43 16 53Z" fill="#8DB48A"/>
+  <ellipse cx="50" cy="41" rx="36" ry="7" fill="#F6EDD6" stroke="#4A3A2E" stroke-width="2.6"/>
+  <ellipse cx="50" cy="40" rx="26" ry="3.6" fill="#fff"/>
+  ${eyes}<ellipse cx="29" cy="64" rx="5.5" ry="3.4" fill="#F4A9A0" opacity=".85"/><ellipse cx="71" cy="64" rx="5.5" ry="3.4" fill="#F4A9A0" opacity=".85"/>${mouth}
+  <path d="M26 86 q4 6 10 4M74 86 q-4 6 -10 4" stroke="#4A3A2E" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`}
+function treeSVG(seed,glow){const h=[[30,'#7FB77E'],[26,'#8DBF7A'],[34,'#6FA77A'],[28,'#9AC48A']][seed%4];const cols=['#7FB77E','#A3C98A','#6CA27C','#B7D39A'];const c=cols[seed%4];
+  return `<svg width="46" height="54" viewBox="0 0 46 54">${glow?'<circle cx="23" cy="22" r="21" fill="#F2C66B" opacity=".18"/>':''}<rect x="20.5" y="34" width="5" height="16" rx="2" fill="#8A6A4A"/>${seed%2?`<circle cx="23" cy="22" r="${13+seed%3}" fill="${c}"/><circle cx="15" cy="27" r="8" fill="${c}"/><circle cx="31" cy="27" r="8" fill="${c}"/>`:`<path d="M23 4 L38 34 H8Z" fill="${c}"/><path d="M23 14 L35 36 H11Z" fill="${c}" opacity=".85"/>`}${glow?'<circle cx="17" cy="20" r="2" fill="#F2C66B"/><circle cx="29" cy="25" r="2" fill="#F2C66B"/>':''}</svg>`}
+const IC={
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v9h14v-9"/></svg>',
+  ladder:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21V11"/><path d="M12 13c-4 0-6-3-6-7 4 0 6 3 6 7Z"/><path d="M12 11c0-4 2-7 6-7 0 4-2 7-6 7Z"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 4v8l6 4"/></svg>',
+  kid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>'
+};
+
+/* ---------- 계산 ---------- */
+function mealsOf(cid,from,to){return S.meals.filter(m=>m.childId===cid&&(!from||m.date>=from)&&(!to||m.date<=to))}
+function everEaten(cid){const s=new Set();S.meals.filter(m=>m.childId===cid).forEach(m=>m.items.forEach(i=>{if(i.amt>0)s.add(i.food)}));return s}
+function groupStats(cid,days){const to=ymd(),from=addDays(to,-(days-1));const ms=mealsOf(cid,from,to);const st={};GK.forEach(g=>st[g]={days:new Set(),portions:0,foods:{}});
+  ms.forEach(m=>m.items.forEach(i=>{if(i.amt<=0)return;const f=food(i.food);if(!st[f.g])return;st[f.g].days.add(m.date);st[f.g].portions+=i.amt/100;st[f.g].foods[i.food]=(st[f.g].foods[i.food]||0)+1}));
+  const recDays=new Set(ms.map(m=>m.date));return{st,from,to,recDays,ms}}
+function statusWord(ratio){return ratio>=.7?['자주 먹어요','var(--green)']:ratio>=.3?['가끔 먹어요','#B08A2E']:ratio>0?['조금 먹었어요','#C0703F']:['아직 없어요','#B4574D']}
+function weakGroups(cid,days){const {st,recDays}=groupStats(cid,days||7);const n=Math.max(1,recDays.size);return GK.filter(g=>st[g].days.size/n<.3)}
+function lowGroups(cid){const {st,recDays}=groupStats(cid,14);const n=Math.max(1,recDays.size);const r=GK.map(g=>[g,st[g].days.size/n]).sort((a,b)=>a[1]-b[1]);const w=r.filter(x=>x[1]<.5).map(x=>x[0]);return w.length>=2?w:r.slice(0,2).map(x=>x[0])}
+function senseScore(ch,f){const s=ch.sense||{};let v=0;['tx','tp','c','f'].forEach(a=>{const p=s[a+':'+f[a]];if(p===0)v-=2;else if(p===2)v+=1});return v}
+function blocked(ch,f){const al=(ch.allergy||[]).map(x=>x.trim()).filter(Boolean);if(al.some(a=>f.name.includes(a)))return true;if((ch.refuse||[]).includes(f.name))return true;return false}
+function suggest(ch,baseName,dim,limit){const b=food(baseName);const safe=new Set(ch.safe||[]);const weak=dim==='g'?lowGroups(ch.id):weakGroups(ch.id,7);const eaten=everEaten(ch.id);
+  const out=[];FOODS.forEach(f=>{if(f.name===b.name||safe.has(f.name)||blocked(ch,f))return;
+    let same=0,diff=[];ATTR.forEach(a=>{if(f[a]===b[a])same++;else diff.push(a)});
+    let score=same*3+senseScore(ch,f);
+    if(dim==='g'){if(!weak.includes(f.g)||f.g===b.g)return;score+=4}
+    else if(dim&&dim!=='auto'&&dim!=='shape'){if(f[dim]===b[dim])return;score+= diff.length===1?6:diff.length===2?3:0;}
+    else{if(weak.includes(f.g))score+=2}
+    if(eaten.has(f.name))score+=1;
+    if(ch.trialsBusy&&ch.trialsBusy.has(f.name))return;
+    out.push({f,score,same:ATTR.filter(a=>f[a]===b[a]),diff})});
+  out.sort((a,b2)=>b2.score-a.score);return out.slice(0,limit||3)}
+function dimLabel(k){return k==='g'?'영양 채우기':k==='auto'?'가장 덜 낯선 음식':DIMS[k].n+' 바꾸기'}
+const ANAME={g:'식품군',tx:'식감',tp:'온도',c:'색',f:'맛',m:'조리법'};
+function whyText(b,c){const keep=c.same.filter(a=>a!=='g').map(a=>ANAME[a]+'('+b[a]+')');const ch=c.diff.map(a=>ANAME[a]+' '+(a==='g'?GROUPS[b.g].n+'→'+GROUPS[c.f.g].n:b[a]+'→'+c.f[a]));
+  return (keep.length?keep.slice(0,3).join('·')+'은 그대로, ':'')+(ch.length?ch.slice(0,2).join(', ')+'만 달라요':'거의 같은 음식이에요')}
+
+/* ---------- 공통 UI ---------- */
+let TAB='home',DRAFT=null,PERIOD=7,deferredPrompt=null;
+const $=s=>document.querySelector(s);
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+function sheet(html,cls){closeSheet();const ov=document.createElement('div');ov.className='ov';ov.id='ov';ov.innerHTML=`<div class="sheet ${cls||''}"><div class="grab"></div>${html}</div>`;ov.addEventListener('click',e=>{if(e.target===ov)closeSheet()});document.body.appendChild(ov);hydratePhotos(ov);return ov}
+function closeSheet(){const o=$('#ov');if(o)o.remove()}
+function celebrate(title,msg,trees){const stars=Array.from({length:18},()=>`<i class="star" style="left:${Math.random()*100}%;top:${Math.random()*45}%"></i>`).join('');
+  sheet(`<div style="position:relative;padding:6px 0 4px">${stars}<div class="bob" style="display:inline-block;margin-top:6px">${mascot(96,'wow')}</div>
+  <h3 style="margin-top:8px;font-size:21px">${title}</h3><p style="margin:6px 0 14px">${msg}</p>
+  <div class="trees" style="justify-content:center">${(trees||[]).map((n,i)=>`<div class="tree new">${treeSVG(i+3,1)}<span>${esc(n)}</span></div>`).join('')}</div>
+  <button class="btn pri block" style="margin-top:16px;background:#F2C66B;color:#2A2B25" onclick="closeSheet()">좋아요!</button></div>`,'night')}
+
+function render(){
+  if(!S.children.length){renderOnboarding();return}
+  const ch=kid();S.activeId=ch.id;
+  const views={home:vHome,record:vRecord,ladder:vLadder,report:vReport,kid:vKid};
+  $('#app').innerHTML=`
+  <header class="hd"><div class="logo">${mascot(34)}<span>한입숲</span></div><span class="stamp"><b>made by</b>junjunT</span>
+    <button class="kid" onclick="pickKid()"><span class="av">${ch.sex==='남'?'👦':ch.sex==='여'?'👧':'🧒'}</span>${esc(ch.name)} <span class="muted" style="font-weight:500">${ageText(ch.birth)}</span></button></header>
+  <main id="view">${views[TAB](ch)}</main>
+  <nav class="tab">
+    ${navBtn('home','오늘')}${navBtn('ladder','한입 도전')}
+    <button onclick="go('record')" aria-label="식사 기록"><span class="plus">${IC.plus}</span><span style="color:${TAB==='record'?'var(--green)':''}">기록</span></button>
+    ${navBtn('report','영양')}${navBtn('kid','우리 아이')}
+  </nav>`;
+  hydratePhotos();window.scrollTo(0,0);
+}
+function navBtn(t,n){const ic={home:IC.home,ladder:IC.ladder,report:IC.chart,kid:IC.kid}[t];return `<button class="${TAB===t?'on':''}" onclick="go('${t}')">${ic}<span>${n}</span></button>`}
+function go(t){if(t==='record'&&!DRAFT)DRAFT=newDraft();TAB=t;render()}
+function pickKid(){const ch=kid();sheet(`<h3>아이 바꾸기</h3><p class="muted" style="margin:0 0 10px">기록은 아이마다 따로 쌓여요.</p>
+  ${S.children.map(c=>`<button class="stepbtn ${c.id===ch.id?'on':''}" onclick="S.activeId='${c.id}';save();closeSheet();render()"><span class="n">${c.sex==='남'?'👦':c.sex==='여'?'👧':'🧒'}</span><span>${esc(c.name)}<small>${ageText(c.birth)}</small></span></button>`).join('')}
+  <button class="btn block" style="margin-top:12px" onclick="closeSheet();S._addKid=1;renderOnboarding()">＋ 아이 추가</button>`)}
+
+/* ---------- 오늘 ---------- */
+function vHome(ch){
+  const t=ymd();const todays=mealsOf(ch.id,t,t).sort((a,b)=>SLOTS.indexOf(a.slot)-SLOTS.indexOf(b.slot));
+  const now=new Date();const mon=addDays(t,-((now.getDay()+6)%7));
+  const recSet=new Set(mealsOf(ch.id,mon,addDays(mon,6)).map(m=>m.date));
+  const trials=S.trials.filter(x=>x.childId===ch.id&&x.status==='진행');
+  const weak=weakGroups(ch.id,7);
+  const allMeals=mealsOf(ch.id);
+  let msg;
+  if(!allMeals.length)msg='처음 오셨네요! 식사 사진 한 장이면 기록이 시작돼요. 먹지 않아도 기록해도 괜찮아요.';
+  else if(!todays.length)msg='오늘은 아직 기록이 없어요. 아래 ＋ 버튼으로 한 끼만 남겨 볼까요?';
+  else if(trials.length)msg=`오늘 「${trials[0].target}」 한입 도전은 어땠어요? 바라보기만 해도 한 걸음이에요.`;
+  else if(weak.length)msg=`요즘 ${weak.map(g=>GROUPS[g].n).join('·')}이(가) 비어 있어요. 영양 탭에서 잘 먹는 음식과 닮은 후보를 볼 수 있어요.`;
+  else msg='이번 주도 꾸준히 기록하고 있어요. 기록한 날마다 별이 떠요 ⭐';
+  return `
+  <div class="greet" style="margin-top:6px"><div class="bob">${mascot(70)}</div><div class="bubble"><div class="who">그릇이</div><p>${msg}</p></div></div>
+  <div class="sec-t"><h2>이번 주 기록</h2><small>잘 먹은 날이 아니라 기록한 날에 별이 떠요</small></div>
+  <div class="card"><div class="week">${Array.from({length:7},(_,i)=>{const d=addDays(mon,i);return `<div class="d ${d===t?'today':''}"><small>${'월화수목금토일'[i]}</small><div class="s">${recSet.has(d)?'⭐':d>t?'':'·'}</div><small>${Number(d.slice(8))}</small></div>`}).join('')}</div></div>
+  <div class="sec-t"><h2>오늘의 식사</h2><small>${kDate(t)}</small></div>
+  ${todays.length?todays.map(mealCard).join(''):`<div class="card empty">${mascot(56,'sleep')}<div style="margin-top:6px">아직 기록이 없어요</div><button class="btn pri" style="margin-top:12px" onclick="go('record')">＋ 식사 기록하기</button></div>`}
+  <div class="sec-t"><h2>진행 중인 한입 도전</h2><button class="btn sm ghost" onclick="go('ladder')">전체 보기</button></div>
+  ${trials.length?trials.slice(0,2).map(trialMini).join(''):`<div class="card"><div class="row"><div class="grow"><b>잘 먹는 음식에서 한 가지만 바꿔요</b><div class="muted" style="font-size:13.5px">식감·온도·색 중 하나만 바꾼 음식을 7단계로 천천히 만나요.</div></div><button class="btn sm pri" onclick="newTrial()">시작</button></div></div>`}
+  <div class="foot">기록은 이 기기 안에만 저장돼요 · 한입숲 v${APPVER}</div>`}
+function mealCard(m){const f=m.items.map(i=>`<span class="chip soft">${food(i.food).e} ${esc(i.food)}<span class="amt">${amtLabel(i.amt)}</span></span>`).join('');
+  return `<div class="card meal"><div class="thumb">${m.photoBefore?`<img data-ph="${m.photoBefore}" style="display:none" alt="">`:SLOT_E[m.slot]||'🍽️'}</div>
+  <div class="grow"><div class="row"><b>${m.slot}</b><span class="muted" style="font-size:12.5px">${m.time||''}</span><span class="grow"></span><button class="btn sm ghost" onclick="editMeal('${m.id}')">수정</button></div>
+  <div style="margin-top:4px">${f||'<span class="muted">음식 없음</span>'}</div>${m.note?`<div class="muted" style="font-size:13px;margin-top:4px">📝 ${esc(m.note)}</div>`:''}</div></div>`}
+const SLOT_E={아침:'🌅',점심:'☀️',저녁:'🌙',간식:'🍪'};
+function amtLabel(a){return (AMTS.find(x=>x[0]===a)||[0,a+'%'])[1]}
+
+/* ---------- 기록 ---------- */
+function newDraft(){const h=new Date().getHours();return{id:null,date:ymd(),time:new Date().toTimeString().slice(0,5),slot:h<10?'아침':h<15?'점심':h<20?'저녁':'간식',items:[],note:'',photoBefore:null,photoAfter:null,q:''}}
+function editMeal(id){const m=S.meals.find(x=>x.id===id);if(!m)return;DRAFT=JSON.parse(JSON.stringify(m));DRAFT.q='';TAB='record';render()}
+function vRecord(ch){const d=DRAFT;const eaten=everEaten(ch.id);
+  const recent={};S.meals.filter(m=>m.childId===ch.id).slice(-40).forEach(m=>m.items.forEach(i=>recent[i.food]=(recent[i.food]||0)+1));
+  const quick=[...new Set([...(ch.safe||[]),...Object.keys(recent).sort((a,b)=>recent[b]-recent[a])])].filter(n=>!d.items.some(i=>i.food===n)).slice(0,18);
+  return `
+  <div class="sec-t" style="margin-top:10px"><h2>${d.id?'식사 기록 수정':'식사 기록하기'}</h2><small>사진이 없어도 괜찮아요</small></div>
+  <div class="row"><input type="date" value="${d.date}" onchange="DRAFT.date=this.value" style="flex:1.3"><input type="text" value="${d.time}" onchange="DRAFT.time=this.value" style="flex:.8;text-align:center" aria-label="시각"></div>
+  <div class="seg" style="margin-top:8px">${SLOTS.map(s=>`<button class="${d.slot===s?'on':''}" onclick="DRAFT.slot='${s}';render()">${SLOT_E[s]} ${s}</button>`).join('')}</div>
+  <label class="lb">사진 (먹기 전 · 먹은 후)</label>
+  <div class="ph">${phBox('photoBefore','먹기 전')}${phBox('photoAfter','먹은 후')}</div>
+  <div id="estBox"></div>
+  <label class="lb">무엇을 먹었나요?</label>
+  <input type="search" id="fq" placeholder="음식 이름 검색 (예: 달걀, 우유, 너겟)" value="${esc(d.q)}" oninput="DRAFT.q=this.value;searchFood()" autocomplete="off">
+  <div id="fres" style="margin-top:6px"></div>
+  ${quick.length?`<div style="margin-top:6px"><span class="muted" style="font-size:12.5px;font-weight:700">자주 먹는 음식</span><br>${quick.map(n=>`<button class="chip" onclick="addItem('${esc(n)}')">${food(n).e} ${esc(n)}</button>`).join('')}</div>`:''}
+  <div class="card" style="margin-top:12px">${d.items.length?d.items.map((it,ix)=>`<div class="item"><div class="row"><span style="font-size:20px">${food(it.food).e}</span><b>${esc(it.food)}</b>${food(it.food).g!=='?'?`<span class="gdot" style="background:${GROUPS[food(it.food).g].c}"></span><span class="muted" style="font-size:12px">${GROUPS[food(it.food).g].n}</span>`:''}${!eaten.has(it.food)&&!(ch.safe||[]).includes(it.food)?'<span class="tag" style="background:#FCEFC9;color:#8A6416">처음!</span>':''}<span class="grow"></span><button class="muted" onclick="DRAFT.items.splice(${ix},1);render()" aria-label="삭제">✕</button></div>
+    <div class="amts">${AMTS.map(([v,l])=>`<button class="${it.amt===v?'on':''}" onclick="DRAFT.items[${ix}].amt=${v};render()">${l}</button>`).join('')}</div></div>`).join(''):'<div class="empty" style="padding:12px">위에서 음식을 골라 주세요</div>'}</div>
+  <label class="lb">메모 (선택)</label>
+  <textarea rows="2" placeholder="예: 숟가락 대신 손으로 먹었어요 / 소스를 따로 주니 먹었어요" oninput="DRAFT.note=this.value">${esc(d.note)}</textarea>
+  <div class="row" style="margin-top:14px">${d.id?`<button class="btn warn" onclick="delMeal()">삭제</button>`:''}<button class="btn ghost" onclick="DRAFT=null;go('home')">취소</button><button class="btn pri grow" onclick="saveMeal()">✓ 기록 완료</button></div>
+  <div class="foot">먹은 양은 "다 먹었어요/조금 남겼어요" 정도면 충분해요. 점수는 매기지 않아요.</div>`}
+function phBox(k,l){const v=DRAFT[k];return `<div class="phbox">${v?`<span class="lbl">${l}</span><img data-ph="${v}" style="display:none" alt=""><button class="del" onclick="event.stopPropagation();DRAFT.${k}=null;render()">✕</button>`:`<div>📷<br>${l}<br><small class="muted" style="font-weight:500">눌러서 찍기</small></div><input type="file" accept="image/*" capture="environment" onchange="takePhoto(this,'${k}')">`}</div>`}
+async function takePhoto(inp,k){const f=inp.files&&inp.files[0];if(!f)return;try{const url=await compress(f);const key='p_'+uid();await IDB.put(key,url);photoCache[key]=url;DRAFT[k]=key;render();if(DRAFT.photoBefore&&DRAFT.photoAfter)estimate()}catch(e){toast('사진을 불러오지 못했어요')}}
+async function estimate(){const b=photoCache[DRAFT.photoBefore]||await IDB.get(DRAFT.photoBefore);const a=photoCache[DRAFT.photoAfter]||await IDB.get(DRAFT.photoAfter);if(!a||!b)return;const pb=await foodPixels(b),pa=await foodPixels(a);if(pb<50){return}
+  const left=Math.max(0,Math.min(1,pa/pb));const eaten=Math.round((1-left)*4)*25;DRAFT.est=eaten;const box=$('#estBox');if(!box)return;
+  box.innerHTML=`<div class="est"><b>📸 사진으로 본 먹은 양: 약 ${amtLabel(eaten)}</b><div class="muted" style="font-size:12.5px;margin:2px 0 8px">접시에 남은 음식 면적을 비교한 참고값이에요. 실제와 다르면 아래에서 고쳐 주세요.</div><button class="btn sm pri" onclick="applyEst()">모든 음식에 적용</button></div>`}
+function applyEst(){DRAFT.items.forEach(i=>i.amt=DRAFT.est);render();toast('먹은 양을 적용했어요')}
+function searchFood(){const q=(DRAFT.q||'').trim();const box=$('#fres');if(!box)return;if(!q){box.innerHTML='';return}
+  const r=FOODS.filter(f=>f.name.includes(q)).slice(0,12);
+  box.innerHTML=r.map(f=>`<button class="chip" onclick="addItem('${esc(f.name)}')">${f.e} ${esc(f.name)}</button>`).join('')+(FMAP[q]?'':`<button class="chip on" onclick="customFood()">＋ "${esc(q)}" 직접 추가</button>`)}
+function addItem(n){if(!DRAFT.items.some(i=>i.food===n))DRAFT.items.push({food:n,amt:100});DRAFT.q='';render()}
+function customFood(){const q=(DRAFT.q||'').trim();if(!q)return;
+  sheet(`<h3>"${esc(q)}" 추가</h3><p class="muted" style="margin:0 0 6px">어느 식품군에 가까운가요? 영양 리포트에 쓰여요.</p>
+  ${GK.map(g=>`<button class="stepbtn" onclick="saveCustom('${g}')"><span class="n" style="background:${GROUPS[g].bg}">${GROUPS[g].e}</span><span>${GROUPS[g].n}<small>${GROUPS[g].d}</small></span></button>`).join('')}`)}
+function saveCustom(g){const q=DRAFT.q.trim();const f={name:q,g,tx:'부드러움',tp:'미지근',c:'하양',f:'담백',m:'생',e:GROUPS[g].e};S.custom.push(f);FOODS.push(f);FMAP[q]=f;save();closeSheet();addItem(q)}
+function saveMeal(){const ch=kid();const d=DRAFT;if(!d.items.length&&!d.photoBefore){toast('음식이나 사진을 하나 이상 남겨 주세요');return}
+  const eatenBefore=everEaten(ch.id);if(d.id){/* 기존 기록의 음식은 '처음'에서 제외되도록 원본 제외 계산 */const orig=S.meals.find(m=>m.id===d.id);if(orig){S.meals=S.meals.filter(m=>m.id!==d.id)}}
+  const firstNew=d.id?[]:d.items.filter(i=>i.amt>0&&!eatenBefore.has(i.food)&&!(ch.safe||[]).includes(i.food)).map(i=>i.food);
+  const m={id:d.id||uid(),childId:ch.id,date:d.date,time:d.time,slot:d.slot,items:d.items,note:d.note,photoBefore:d.photoBefore,photoAfter:d.photoAfter};
+  S.meals.push(m);
+  // 진행 중인 도전 음식이 들어 있으면 자동으로 단계 기록 제안
+  const tr=S.trials.filter(t=>t.childId===ch.id&&t.status==='진행'&&d.items.some(i=>i.food===t.target));
+  save();DRAFT=null;TAB='home';render();
+  if(firstNew.length)celebrate('새로 먹어 본 음식이 생겼어요!','먹어 본 것만으로도 숲에 새싹이 돋았어요.',firstNew);
+  else toast('기록했어요 ⭐');
+  if(tr.length&&!firstNew.length)setTimeout(()=>logTrial(tr[0].id),400)}
+function delMeal(){if(!confirm('이 식사 기록을 지울까요?'))return;const m=S.meals.find(x=>x.id===DRAFT.id);if(m){[m.photoBefore,m.photoAfter].forEach(k=>k&&IDB.del(k))}S.meals=S.meals.filter(x=>x.id!==DRAFT.id);save();DRAFT=null;go('home')}
+
+/* ---------- 한입 도전 ---------- */
+function bestLevel(t){return t.steps.reduce((a,s)=>Math.max(a,s.level),0)}
+function ladderHTML(t){const b=bestLevel(t);const done=new Set(t.steps.map(s=>s.level));return `<div class="ladder">${STEPS.map((s,i)=>{const L=i+1;return `<div class="rung ${L<=b?'done':''} ${L===b?'best':''}"><div class="c">${s.e}</div>${s.n}</div>`}).join('')}</div>`}
+function trialMini(t){const b=bestLevel(t);return `<div class="card"><div class="row"><span style="font-size:22px">${food(t.target).e}</span><div class="grow"><b>${esc(t.target)}</b><div class="muted" style="font-size:12.5px">${esc(t.base)}에서 ${dimLabel(t.dim)} · ${b?STEPS[b-1].n+'까지 왔어요':'아직 시작 전'}</div></div><button class="btn sm pri" onclick="logTrial('${t.id}')">오늘 기록</button></div>${ladderHTML(t)}</div>`}
+function vLadder(ch){const safe=ch.safe||[];const newOnes=new Set(S.trials.filter(t=>t.childId===ch.id&&t.status==='성공').map(t=>t.target));
+  const eaten=everEaten(ch.id);const tried=[...eaten].filter(n=>!safe.includes(n));
+  const trials=S.trials.filter(t=>t.childId===ch.id);const act=trials.filter(t=>t.status==='진행'),rest=trials.filter(t=>t.status==='쉬는 중'),succ=trials.filter(t=>t.status==='성공');
+  const stars=Array.from({length:14},(_,i)=>`<i class="star" style="left:${(i*37)%100}%;top:${(i*23)%40}%"></i>`).join('');
+  return `
+  <div class="forest" style="margin-top:8px">${stars}<div class="row"><div class="grow"><div style="font-size:12px;color:#C9D3B8;font-weight:700">${esc(ch.name)}의 숲</div><h3>잘 먹는 음식 ${safe.length}그루가 자랐어요</h3><div class="sub">한 입 도전에 성공하면 새 나무가 심겨요 ✨</div></div><div class="bob">${mascot(58)}</div></div>
+  <div class="trees">${safe.length?safe.map((n,i)=>`<div class="tree ${newOnes.has(n)?'new':''}">${treeSVG(i,newOnes.has(n))}<span>${esc(n)}</span></div>`).join(''):'<div class="sub">우리 아이 탭에서 잘 먹는 음식을 골라 주세요</div>'}</div>
+  ${tried.length?`<div class="sub" style="margin-top:8px">🌱 먹어 본 새싹: ${tried.slice(0,8).map(esc).join(', ')}${tried.length>8?' 외 '+(tried.length-8):''}</div>`:''}</div>
+  <button class="btn pri block" style="margin-top:14px" onclick="newTrial()">＋ 새 한입 도전 만들기</button>
+  <div class="hint" style="margin-top:12px"><b>한입 도전 원칙</b><br>① 잘 먹는 음식에서 <b>한 번에 한 가지</b>만 바꿔요 ② 원래 음식을 꼭 <b>옆에 함께</b> 둬요 ③ 보기·만지기만 해도 <b>한 걸음</b>이에요 ④ 먹지 않아도 괜찮아요. 억지로 권하지 않아요.</div>
+  <div class="sec-t"><h2>진행 중 ${act.length}</h2></div>
+  ${act.length?act.map(trialCard).join(''):'<div class="card empty">진행 중인 도전이 없어요</div>'}
+  ${rest.length?`<div class="sec-t"><h2>잠시 쉬는 중 ${rest.length}</h2></div>${rest.map(trialCard).join('')}`:''}
+  ${succ.length?`<div class="sec-t"><h2>숲에 심은 음식 ${succ.length}</h2></div>${succ.map(trialCard).join('')}`:''}`}
+function trialCard(t){const b=bestLevel(t);const last=t.steps[t.steps.length-1];
+  return `<div class="card"><div class="row"><span style="font-size:24px">${food(t.target).e}</span><div class="grow"><b style="font-size:16px">${esc(t.target)}</b> <span class="tag">${DIMS[t.dim]?DIMS[t.dim].e+' '+DIMS[t.dim].n:''}</span><div class="muted" style="font-size:12.5px">시작 음식: ${food(t.base).e} ${esc(t.base)} · 시도 ${t.steps.length}번${last?' · 최근 '+kDate(last.date):''}</div></div></div>
+  ${ladderHTML(t)}
+  ${t.idea?`<div class="muted" style="font-size:12.5px;margin-top:8px">💡 ${esc(t.idea)}</div>`:''}
+  <div class="row" style="margin-top:10px">${t.status==='진행'?`<button class="btn sm pri grow" onclick="logTrial('${t.id}')">오늘 시도 기록</button><button class="btn sm ghost" onclick="setTrial('${t.id}','쉬는 중')">쉬어 가기</button>`:t.status==='쉬는 중'?`<button class="btn sm grow" onclick="setTrial('${t.id}','진행')">다시 시작</button>`:`<span class="muted grow" style="font-size:13px">🌳 ${b?STEPS[b-1].n:''}까지 도착했어요</span>`}<button class="btn sm ghost" onclick="trialHistory('${t.id}')">기록 보기</button></div></div>`}
+function setTrial(id,st){const t=S.trials.find(x=>x.id===id);t.status=st;save();render();toast(st==='쉬는 중'?'잠시 쉬어 가요. 언제든 다시 시작할 수 있어요':'다시 시작해요')}
+function trialHistory(id){const t=S.trials.find(x=>x.id===id);
+  sheet(`<h3>${food(t.target).e} ${esc(t.target)} 기록</h3><p class="muted" style="margin:0 0 8px">${esc(t.base)}에서 ${dimLabel(t.dim)}</p>
+  ${t.steps.length?t.steps.slice().reverse().map(s=>`<div class="stepbtn"><span class="n">${STEPS[s.level-1].e}</span><span>${STEPS[s.level-1].n}<small>${kDate(s.date)}${s.note?' · '+esc(s.note):''}</small></span></div>`).join(''):'<div class="empty">아직 기록이 없어요</div>'}
+  <div class="row" style="margin-top:14px"><button class="btn warn" onclick="if(confirm('이 도전을 지울까요?')){S.trials=S.trials.filter(x=>x.id!=='${id}');save();closeSheet();render()}">도전 삭제</button><span class="grow"></span><button class="btn" onclick="closeSheet()">닫기</button></div>`)}
+let LOGSEL=0;
+function logTrial(id){const t=S.trials.find(x=>x.id===id);LOGSEL=0;const b=bestLevel(t);
+  sheet(`<h3>${food(t.target).e} ${esc(t.target)}, 오늘은 어디까지?</h3><p class="muted" style="margin:0 0 6px">가장 많이 다가간 단계 하나만 골라 주세요. 지난번보다 낮아도 괜찮아요.</p>
+  <div id="stepList">${STEPS.map((s,i)=>`<button class="stepbtn" data-l="${i+1}" onclick="LOGSEL=${i+1};document.querySelectorAll('#stepList .stepbtn').forEach(b=>b.classList.toggle('on',b.dataset.l==LOGSEL))"><span class="n">${s.e}</span><span>${i+1}. ${s.n}${i+1===b?' <span class="tag">지난 최고</span>':''}<small>${s.d}</small></span></button>`).join('')}</div>
+  <label class="lb">한 줄 메모 (선택)</label><input type="text" id="tnote" placeholder="예: 원래 너겟 옆에 두니 손으로 집어 봤어요">
+  <button class="btn sm ghost" style="margin-top:10px" onclick="saveTrialLog('${id}',-1)">오늘은 관심 없었어요 (기록만 남기기)</button>
+  <button class="btn pri block" style="margin-top:10px" onclick="saveTrialLog('${id}')">✓ 저장</button>`)}
+function saveTrialLog(id,skip){const t=S.trials.find(x=>x.id===id);const note=($('#tnote')||{}).value||'';
+  if(skip===-1){t.steps.push({date:ymd(),level:1,note:'관심 없음'+(note?' · '+note:'')});save();closeSheet();render();toast('기록했어요. 다음에 또 만나요');return}
+  if(!LOGSEL){toast('단계를 하나 골라 주세요');return}
+  const prev=bestLevel(t);t.steps.push({date:ymd(),level:LOGSEL,note});closeSheet();
+  const eatCount=t.steps.filter(s=>s.level>=6).length;const ch=kid();
+  if(LOGSEL===7||eatCount>=2){t.status='성공';if(!(ch.safe||[]).includes(t.target)){ch.safe=ch.safe||[];ch.safe.push(t.target)}save();render();celebrate(`${t.target}, 숲에 심었어요!`,`${ch.name}의 숲에 새 나무가 자랐어요. 이제 「${t.target}」에서 다음 한 입을 시작할 수 있어요.`,[t.target]);return}
+  save();render();
+  if(LOGSEL>prev)celebrate('한 걸음 더 다가왔어요!',`「${STEPS[LOGSEL-1].n}」까지 왔어요. 다음엔 「${STEPS[Math.min(6,LOGSEL)].n}」을 기다려 봐요. 서두르지 않아도 돼요.`,[]);else toast('기록했어요. 꾸준히 만나는 게 가장 중요해요')}
+let NT={};
+function newTrial(base){const ch=kid();NT={base:base||null,dim:null};
+  if(!(ch.safe||[]).length){toast('먼저 우리 아이 탭에서 잘 먹는 음식을 골라 주세요');TAB='kid';render();return}
+  ntStep()}
+function ntStep(){const ch=kid();
+  if(!NT.base){sheet(`<h3>1. 어떤 음식에서 시작할까요?</h3><p class="muted" style="margin:0 0 8px">아이가 <b>지금 잘 먹는 음식</b> 하나를 골라요.</p><div>${(ch.safe||[]).map(n=>`<button class="chip" onclick="NT.base='${esc(n)}';ntStep()">${food(n).e} ${esc(n)}</button>`).join('')}</div>`);return}
+  if(!NT.dim){sheet(`<h3>2. 무엇을 하나만 바꿔 볼까요?</h3><p class="muted" style="margin:0 0 8px">시작 음식: ${food(NT.base).e} <b>${esc(NT.base)}</b></p>
+    ${Object.entries(DIMS).map(([k,v])=>`<button class="stepbtn" onclick="NT.dim='${k}';ntStep()"><span class="n">${v.e}</span><span>${v.n}<small>${k==='g'?'요즘 비어 있는 식품군 음식 중에서':k==='auto'?'가장 덜 낯선 음식부터':k==='shape'?'같은 음식, 모양만 다르게':'다른 건 그대로, '+v.n+'만 다른 음식'}</small></span></button>`).join('')}
+    <button class="btn sm ghost" style="margin-top:10px" onclick="NT.base=null;ntStep()">← 시작 음식 다시 고르기</button>`);return}
+  const b=food(NT.base);const busy=new Set(S.trials.filter(t=>t.childId===ch.id&&t.status!=='성공').map(t=>t.target));ch.trialsBusy=busy;
+  const cands=NT.dim==='shape'?[]:suggest(ch,NT.base,NT.dim,3);delete ch.trialsBusy;
+  const tips=DIMS[NT.dim].tips;
+  sheet(`<h3>3. 이렇게 한입 도전해 볼까요?</h3><p class="muted" style="margin:0 0 4px">${food(NT.base).e} ${esc(NT.base)}에서 ${DIMS[NT.dim].e} ${dimLabel(NT.dim)}</p>
+  ${cands.length?cands.map(c=>`<div class="cand"><div class="row"><span style="font-size:24px">${c.f.e}</span><div class="grow"><b>${esc(c.f.name)}</b> <span class="gdot" style="background:${GROUPS[c.f.g].c}"></span> <span class="muted" style="font-size:12px">${GROUPS[c.f.g].n}</span><div class="why">${whyText(b,c)}</div></div><button class="btn sm pri" onclick="makeTrial('${esc(c.f.name)}')">고르기</button></div></div>`).join(''):NT.dim!=='shape'?'<div class="empty">알맞은 후보를 찾지 못했어요. 다른 걸 바꿔 볼까요?</div>':''}
+  ${(NT.dim==='g'||NT.dim==='auto')?`<div class="hint" style="margin-top:12px">💡 ${tips[0]}. 처음에는 원래 음식 옆에 아주 조금만 놓아 주세요.</div>`:`<div class="hint" style="margin-top:12px"><b>같은 「${esc(NT.base)}」를 살짝 바꾸는 방법</b><br>${tips.map(t=>'· '+t).join('<br>')}<br><button class="btn sm" style="margin-top:8px" onclick="makeTrial('${esc(NT.base)}',1)">같은 음식 변형으로 도전 만들기</button></div>`}
+  <button class="btn sm ghost" style="margin-top:10px" onclick="NT.dim=null;ntStep()">← 바꿀 것 다시 고르기</button>`)}
+function makeTrial(target,variant){const ch=kid();let tg=target,idea='';
+  if(variant){const t=prompt('어떻게 바꿀지 짧게 적어 주세요 (예: 별 모양으로 자른 식빵)',DIMS[NT.dim].tips[0]);if(t===null)return;tg=NT.base+' ('+DIMS[NT.dim].n+' 변형)';idea=t;if(!FMAP[tg]){const b=food(NT.base);const f=Object.assign({},b,{name:tg});S.custom.push(f);FOODS.push(f);FMAP[tg]=f}}
+  else idea=`처음에는 「${NT.base}」 옆에 「${target}」을 아주 조금만 함께 놓아 주세요.`;
+  S.trials.push({id:uid(),childId:ch.id,base:NT.base,dim:NT.dim,target:tg,idea,steps:[],status:'진행',created:ymd()});save();closeSheet();TAB='ladder';render();toast('한입 도전을 만들었어요 🌱')}
+
+/* ---------- 영양 ---------- */
+function vReport(ch){const {st,recDays,from,to}=groupStats(ch.id,PERIOD);const n=recDays.size;
+  const dayList=Array.from({length:PERIOD},(_,i)=>addDays(from,i));
+  const eatenAll=new Set();Object.values(st).forEach(s=>Object.keys(s.foods).forEach(f=>eatenAll.add(f)));
+  const before=everEatenBefore(ch.id,from);const newly=[...eatenAll].filter(f=>!before.has(f)&&!(ch.safe||[]).includes(f));
+  const weak=GK.filter(g=>n&&st[g].days.size/n<.3);
+  return `
+  <div class="sec-t" style="margin-top:10px"><div><div class="eyebrow">한 끼만 기록해도 보여요</div><h2>어떤 영양이 채워졌을까?</h2></div></div>
+  <div class="seg">${[7,14,30].map(p=>`<button class="${PERIOD===p?'on':''}" onclick="PERIOD=${p};render()">최근 ${p}일</button>`).join('')}</div>
+  <div class="card" style="margin-top:10px"><div class="row" style="justify-content:space-around;text-align:center">
+    <div><div style="font-size:22px;font-weight:800;color:var(--greenD)">${n}<small style="font-size:13px">일</small></div><div class="muted" style="font-size:12px">기록한 날</div></div>
+    <div><div style="font-size:22px;font-weight:800;color:var(--greenD)">${eatenAll.size}<small style="font-size:13px">가지</small></div><div class="muted" style="font-size:12px">먹은 음식</div></div>
+    <div><div style="font-size:22px;font-weight:800;color:#B57D12">${newly.length}<small style="font-size:13px">가지</small></div><div class="muted" style="font-size:12px">새로 먹어 봄</div></div></div></div>
+  ${!n?`<div class="card empty" style="margin-top:10px">${mascot(56,'sleep')}<div>이 기간에는 기록이 없어요</div></div>`:GK.map(g=>{const s=st[g];const r=s.days.size/n;const [w,c]=statusWord(r);const fl=Object.entries(s.foods).sort((a,b)=>b[1]-a[1]);
+    return `<div class="card gcard" style="margin-top:10px"><div class="gicon" style="background:${GROUPS[g].bg}">${GROUPS[g].e}</div><div class="grow"><div class="row"><b>${GROUPS[g].n}</b><span class="grow"></span><span class="status" style="color:${c}">${w}</span></div>
+    <div class="muted" style="font-size:12.5px">기록한 ${n}일 중 ${s.days.size}일 · 약 ${Math.round(s.portions*10)/10}회분</div>
+    <div class="days">${dayList.map(d=>`<i title="${d}" style="${s.days.has(d)?`background:${GROUPS[g].c};border-color:transparent`:recDays.has(d)?'':'opacity:.35'}"></i>`).join('')}</div>
+    ${fl.length?`<div style="margin-top:6px">${fl.slice(0,6).map(([f,k])=>`<span class="chip soft" style="font-size:12.5px;padding:3px 9px">${food(f).e} ${esc(f)} ${k>1?'×'+k:''}</span>`).join('')}</div>`:''}</div></div>`}).join('')}
+  ${weak.length?`<div class="sec-t"><h2>🌱 비어 있는 영양, 이렇게 채워 봐요</h2></div><p class="muted" style="margin:-4px 2px 8px;font-size:13.5px">편식을 고치지 않아도 괜찮아요. 이미 잘 먹는 음식과 식감·색·온도가 닮은 음식부터 보여 드려요.</p>
+  ${weak.map(g=>{const c=fillSuggest(ch,g);return `<div class="card"><div class="row"><span class="gicon" style="width:34px;height:34px;font-size:18px;background:${GROUPS[g].bg}">${GROUPS[g].e}</span><b>${GROUPS[g].n}</b></div>${c.length?c.map(x=>`<div class="cand"><div class="row"><span style="font-size:22px">${x.f.e}</span><div class="grow"><b>${esc(x.f.name)}</b><div class="why">「${esc(x.base)}」와 ${x.same.filter(a=>a!=='g').map(a=>ANAME[a]).join('·')||'조리'}이(가) 닮았어요</div></div><button class="btn sm" onclick="NT={base:'${esc(x.base)}',dim:'g'};makeTrial('${esc(x.f.name)}')">도전으로</button></div></div>`).join(''):'<div class="muted" style="margin-top:6px">잘 먹는 음식을 더 등록하면 후보가 나와요</div>'}</div>`}).join('')}`:''}
+  <button class="btn pri block" style="margin-top:18px" onclick="printReport()">🩺 전문가 상담용 리포트 (인쇄·PDF)</button>
+  <div class="foot">식품군 분류는 참고용이에요. 영양 상태나 성장이 걱정되면 소아청소년과·영양사와 상의해 주세요.</div>`}
+function everEatenBefore(cid,from){const s=new Set();S.meals.filter(m=>m.childId===cid&&m.date<from).forEach(m=>m.items.forEach(i=>{if(i.amt>0)s.add(i.food)}));return s}
+function fillSuggest(ch,g){const safe=(ch.safe||[]).map(food).filter(f=>f.g!=='?');const res=[];const seen=new Set();
+  FOODS.filter(f=>f.g===g&&!blocked(ch,f)&&!(ch.safe||[]).includes(f.name)).forEach(f=>{let best=null;safe.forEach(b=>{const same=ATTR.filter(a=>f[a]===b[a]);const sc=same.length*3+senseScore(ch,f);if(!best||sc>best.score)best={f,base:b.name,same,score:sc}});if(best)res.push(best)});
+  res.sort((a,b)=>b.score-a.score);return res.filter(r=>{if(seen.has(r.f.name))return false;seen.add(r.f.name);return true}).slice(0,3)}
+
+/* ---------- 리포트 인쇄 ---------- */
+function printReport(){const ch=kid();const {st,recDays,from,to}=groupStats(ch.id,PERIOD);const n=recDays.size;
+  const trials=S.trials.filter(t=>t.childId===ch.id);const sense=SENSE.map(s=>({n:s.n,v:(ch.sense||{})[s.k]})).filter(x=>x.v===0||x.v===2);
+  const notes=mealsOf(ch.id,from,to).filter(m=>m.note).map(m=>`<li>${m.date} ${m.slot}: ${esc(m.note)}</li>`).join('');
+  $('#print').innerHTML=`<h1>식사 기록 요약 리포트</h1><div>아이: <b>${esc(ch.name)}</b> (${ageText(ch.birth)}${ch.sex?', '+ch.sex:''}) · 기간: ${from} ~ ${to} (${PERIOD}일 중 ${n}일 기록) · 작성: ${ymd()}</div>
+  <h2>1. 식품군별 섭취</h2><table><tr><th>식품군</th><th>먹은 날</th><th>대략 회분</th><th>먹은 음식</th></tr>${GK.map(g=>`<tr><td>${GROUPS[g].n}</td><td>${st[g].days.size}/${n}일</td><td>${Math.round(st[g].portions*10)/10}</td><td>${Object.keys(st[g].foods).map(esc).join(', ')||'-'}</td></tr>`).join('')}</table>
+  <h2>2. 잘 먹는 음식 / 피하는 음식</h2><table><tr><th style="width:22%">잘 먹는 음식</th><td>${(ch.safe||[]).map(esc).join(', ')||'-'}</td></tr><tr><th>피하는 음식</th><td>${(ch.refuse||[]).map(esc).join(', ')||'-'}</td></tr><tr><th>알레르기·주의</th><td>${(ch.allergy||[]).map(esc).join(', ')||'-'}</td></tr></table>
+  <h2>3. 감각 특성 (보호자 관찰)</h2><table><tr><th style="width:22%">좋아함</th><td>${sense.filter(s=>s.v===2).map(s=>s.n).join(', ')||'-'}</td></tr><tr><th>어려워함</th><td>${sense.filter(s=>s.v===0).map(s=>s.n).join(', ')||'-'}</td></tr></table>
+  <h2>4. 한입 도전 (7단계: 보기→만지기→냄새→입술·혀→한 입→조금→많이)</h2><table><tr><th>도전 음식</th><th>시작 음식·바꾼 것</th><th>상태</th><th>시도 횟수</th><th>최고 단계</th><th>단계 기록</th></tr>${trials.map(t=>`<tr><td>${esc(t.target)}</td><td>${esc(t.base)} · ${DIMS[t.dim].n}</td><td>${t.status}</td><td>${t.steps.length}</td><td>${bestLevel(t)?STEPS[bestLevel(t)-1].n:'-'}</td><td>${t.steps.map(s=>s.date.slice(5)+' '+s.level).join(', ')}</td></tr>`).join('')||'<tr><td colspan="6">-</td></tr>'}</table>
+  ${notes?`<h2>5. 보호자 메모</h2><ul>${notes}</ul>`:''}
+  <div class="note">※ 보호자가 직접 기록한 내용을 정리한 참고 자료이며 의학적 진단이 아닙니다. 식품군 분류와 회분은 대략값입니다. · 한입숲 (made by junjunT)</div>`;
+  setTimeout(()=>window.print(),100)}
+
+/* ---------- 우리 아이 ---------- */
+function vKid(ch){const s=ch.sense||{};const likes=SENSE.filter(x=>s[x.k]===2),hates=SENSE.filter(x=>s[x.k]===0);
+  return `
+  <div class="card" style="margin-top:10px"><div class="row"><div style="font-size:40px">${ch.sex==='남'?'👦':ch.sex==='여'?'👧':'🧒'}</div><div class="grow"><b style="font-size:18px">${esc(ch.name)}</b><div class="muted">${ch.birth?ch.birth.replace('-','년 ')+'월생 · '+ageText(ch.birth):''}${ch.sex?' · '+ch.sex:''}</div></div><button class="btn sm ghost" onclick="editKid()">수정</button></div></div>
+  <div class="sec-t"><h2>🧭 감각 지도</h2><small>추천에 바로 반영돼요</small></div>
+  <div class="card"><div class="smap">${likes.map(x=>`<span class="chip like">💚 ${x.n}</span>`).join('')}${hates.map(x=>`<span class="chip hate">✋ ${x.n}</span>`).join('')}${!likes.length&&!hates.length?'<span class="muted">아래에서 좋아함·어려워함을 골라 주세요</span>':''}</div>
+  <details style="margin-top:10px"><summary style="font-weight:700;color:var(--green);cursor:pointer">감각 지도 고치기</summary><div class="sense" style="margin-top:10px">${SENSE.map(x=>`<span style="font-size:14px">${x.n}</span><div class="tri">${[[0,'어려워요'],[1,'보통'],[2,'좋아해요']].map(([v,l])=>`<button class="v${v} ${(s[x.k]??1)===v?'on':''}" onclick="setSense('${x.k}',${v})">${l}</button>`).join('')}</div>`).join('')}</div></details></div>
+  ${listEditor('safe','🌳 잘 먹는 음식','숲의 나무가 되고, 한입 도전의 출발점이 돼요')}
+  ${listEditor('refuse','✋ 피하는 음식','추천 후보에서 빼요')}
+  <div class="sec-t"><h2>⚠️ 알레르기·피해야 할 재료</h2></div>
+  <div class="card"><div>${(ch.allergy||[]).map((a,i)=>`<span class="chip" style="background:#FBE7E3;border-color:#F1C9C1">${esc(a)} <button class="x" onclick="kid().allergy.splice(${i},1);save();render()">✕</button></span>`).join('')||'<span class="muted">없음</span>'}</div>
+  <div class="row" style="margin-top:8px"><input type="text" id="algIn" placeholder="예: 땅콩, 새우, 우유"><button class="btn sm pri" onclick="addAllergy()">추가</button></div><div class="muted" style="font-size:12px;margin-top:4px">이 글자가 들어간 음식은 추천에서 빠져요.</div></div>
+  <div class="sec-t"><h2>👪 가족·선생님과 함께 기록</h2></div>
+  <div class="card"><div class="muted" style="font-size:13.5px">서버 없이 기기끼리 파일로 주고받아요. 받은 파일을 「가져오기」하면 기록이 <b>합쳐져요</b>(겹치는 기록은 한 번만).</div>
+  <div class="row wrap" style="margin-top:10px"><button class="btn sm pri" onclick="exportData()">📤 기록 보내기</button><label class="btn sm" style="position:relative">📥 가져오기<input type="file" accept=".json,application/json" style="position:absolute;inset:0;opacity:0" onchange="importData(this)"></label><button class="btn sm ghost" onclick="printReport()">🩺 상담 리포트</button></div></div>
+  <div class="sec-t"><h2>⚙️ 앱</h2></div>
+  <div class="card"><div class="row wrap">${installBtn()}<button class="btn sm ghost" onclick="pickKid()">아이 바꾸기·추가</button><button class="btn sm ghost" onclick="loadDemo()">예시 데이터 보기</button><button class="btn sm warn" onclick="resetAll()">모두 지우기</button></div>
+  <div class="muted" style="font-size:12.5px;margin-top:10px">🔒 모든 기록과 사진은 이 기기 안에만 저장되고, 어디로도 전송되지 않아요. 앱을 지우거나 브라우저 데이터를 삭제하면 기록도 사라지니 가끔 「기록 보내기」로 백업해 주세요.</div></div>
+  <div class="foot">한입숲은 의학적 진단·치료를 대신하지 않아요.<br><span class="stamp" style="margin-top:8px"><b>made by</b>junjunT</span><br><a href="intro.html" style="color:var(--green)">소개·사용 설명서</a></div>`}
+function listEditor(key,title,sub){const ch=kid();const arr=ch[key]||[];
+  return `<div class="sec-t"><h2>${title}</h2><small>${sub}</small></div><div class="card"><div>${arr.map((n,i)=>`<span class="chip">${food(n).e} ${esc(n)} <button class="x" onclick="kid().${key}.splice(${i},1);save();render()">✕</button></span>`).join('')||'<span class="muted">아직 없어요</span>'}</div>
+  <button class="btn sm" style="margin-top:8px" onclick="pickFoods('${key}')">＋ 음식 고르기</button></div>`}
+function pickFoods(key){const ch=kid();const cur=new Set(ch[key]||[]);const other=key==='safe'?new Set(ch.refuse||[]):new Set(ch.safe||[]);
+  sheet(`<h3>${key==='safe'?'잘 먹는 음식':'피하는 음식'} 고르기</h3><input type="search" placeholder="검색" oninput="document.querySelectorAll('#pkList .chip').forEach(c=>c.style.display=c.dataset.n.includes(this.value)?'':'none')">
+  <div id="pkList" style="margin-top:8px">${GK.map(g=>`<div style="margin-top:8px"><span class="muted" style="font-size:12.5px;font-weight:700">${GROUPS[g].e} ${GROUPS[g].n}</span><br>${FOODS.filter(f=>f.g===g&&!other.has(f.name)).map(f=>`<button class="chip ${cur.has(f.name)?'on':''}" data-n="${esc(f.name)}" onclick="this.classList.toggle('on')">${f.e} ${esc(f.name)}</button>`).join('')}</div>`).join('')}</div>
+  <button class="btn pri block" style="margin-top:14px;position:sticky;bottom:0" onclick="kid().${key}=[...document.querySelectorAll('#pkList .chip.on')].map(c=>c.dataset.n);save();closeSheet();render()">완료</button>`)}
+function setSense(k,v){const ch=kid();ch.sense=ch.sense||{};ch.sense[k]=v;save();render();setTimeout(()=>{const d=document.querySelector('details');if(d)d.open=true},0)}
+function addAllergy(){const v=$('#algIn').value.split(/[,，\s]+/).map(x=>x.trim()).filter(Boolean);if(!v.length)return;const ch=kid();ch.allergy=[...new Set([...(ch.allergy||[]),...v])];save();render()}
+function editKid(){const ch=kid();sheet(`<h3>아이 정보</h3><label class="lb">이름 또는 애칭</label><input type="text" id="ekN" value="${esc(ch.name)}"><label class="lb">태어난 해·달</label><input type="month" id="ekB" value="${ch.birth||''}">
+  <label class="lb">성별 (선택)</label><div class="seg" id="ekS">${['남','여',''].map(x=>`<button class="${(ch.sex||'')===x?'on':''}" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.remove('on'));this.classList.add('on');this.parentNode.dataset.v='${x}'">${x||'선택 안 함'}</button>`).join('')}</div>
+  <div class="row" style="margin-top:16px">${S.children.length>1?`<button class="btn warn" onclick="delKid()">아이 삭제</button>`:''}<span class="grow"></span><button class="btn pri" onclick="const c=kid();c.name=$('#ekN').value.trim()||c.name;c.birth=$('#ekB').value;const sv=$('#ekS').dataset.v;if(sv!==undefined)c.sex=sv;save();closeSheet();render()">저장</button></div>`)}
+function delKid(){const ch=kid();if(!confirm(ch.name+'의 모든 기록을 지울까요?'))return;S.meals=S.meals.filter(m=>m.childId!==ch.id);S.trials=S.trials.filter(t=>t.childId!==ch.id);S.children=S.children.filter(c=>c.id!==ch.id);S.activeId=S.children[0]&&S.children[0].id;save();closeSheet();render()}
+async function exportData(){const ch=kid();const ms=S.meals.filter(m=>m.childId===ch.id);const photos={};
+  const withPh=confirm('사진도 함께 보낼까요?\n(확인: 사진 포함 · 취소: 글 기록만, 파일이 작아요)');
+  if(withPh){for(const m of ms)for(const k of [m.photoBefore,m.photoAfter])if(k){const v=photoCache[k]||await IDB.get(k);if(v)photos[k]=v}}
+  const data={app:'hanipsup',ver:APPVER,exported:new Date().toISOString(),child:ch,meals:ms,trials:S.trials.filter(t=>t.childId===ch.id),custom:S.custom,photos};
+  const blob=new Blob([JSON.stringify(data)],{type:'application/json'});const name=`한입숲_${ch.name}_${ymd()}.json`;
+  const file=new File([blob],name,{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'한입숲 기록',text:ch.name+'의 식사 기록'});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);toast('파일로 저장했어요')}
+function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const d=JSON.parse(r.result);if(d.app!=='hanipsup')throw 0;
+  let c=S.children.find(x=>x.id===d.child.id);if(!c){c=d.child;S.children.push(c)}else{['safe','refuse','allergy'].forEach(k=>c[k]=[...new Set([...(c[k]||[]),...(d.child[k]||[])])]);c.sense=Object.assign({},d.child.sense,c.sense)}
+  let addM=0;d.meals.forEach(m=>{if(!S.meals.some(x=>x.id===m.id)){S.meals.push(m);addM++}});
+  d.trials.forEach(t=>{const e=S.trials.find(x=>x.id===t.id);if(!e)S.trials.push(t);else{const keys=new Set(e.steps.map(s=>s.date+s.level+s.note));t.steps.forEach(s=>{if(!keys.has(s.date+s.level+s.note))e.steps.push(s)});e.steps.sort((a,b)=>a.date<b.date?-1:1);if(t.status==='성공')e.status='성공'}});
+  (d.custom||[]).forEach(f=>{if(!FMAP[f.name]){S.custom.push(f);FOODS.push(f);FMAP[f.name]=f}});
+  for(const [k,v] of Object.entries(d.photos||{}))await IDB.put(k,v);
+  S.activeId=c.id;save();render();toast(`가져왔어요: 식사 ${addM}건 추가`)}catch(e){toast('한입숲 기록 파일이 아니에요')}};r.readAsText(f)}
+function resetAll(){if(!confirm('모든 아이의 기록과 사진을 지울까요? 되돌릴 수 없어요.'))return;S=blank();save();indexedDB.deleteDatabase('hanipsup');IDB.db=null;TAB='home';render()}
+
+/* ---------- 처음 시작 ---------- */
+let OB={step:0,name:'',birth:'',sex:'',safe:[],sense:{}};
+function renderOnboarding(){const st=OB.step;const back=S._addKid&&S.children.length?`<button class="btn sm ghost" onclick="S._addKid=0;render()">취소</button>`:'';
+  let body='';
+  if(st===0)body=`<div style="text-align:center;margin-top:20px"><div class="bob" style="display:inline-block">${mascot(130)}</div></div>
+    <h1 style="text-align:center">편식을 고치지 않아도 괜찮아요</h1><p class="muted" style="text-align:center;margin:0 0 22px">잘 먹는 음식에서 <b style="color:var(--green)">한 가지씩만</b> 바꿔<br>한 입씩, 우리 아이의 숲을 넓혀 가요.</p>
+    <div class="card"><div class="stepbtn" style="border:0;margin:0;padding:6px 0"><span class="n">📷</span><span>사진 한 장으로 기록<small>먹기 전·후 사진으로 먹은 양을 가늠해요</small></span></div><div class="stepbtn" style="border:0;margin:0;padding:6px 0"><span class="n">🪜</span><span>7단계 한입 도전<small>보기·만지기만 해도 한 걸음으로 기록해요</small></span></div><div class="stepbtn" style="border:0;margin:0;padding:6px 0"><span class="n">🧭</span><span>감각 지도로 맞춤 추천<small>식감·온도·색 선호를 반영해요</small></span></div><div class="stepbtn" style="border:0;margin:0;padding:6px 0"><span class="n">🔒</span><span>기록은 이 기기 안에만<small>회원가입·로그인 없이 바로 써요</small></span></div></div>
+    <button class="btn pri block" style="margin-top:18px" onclick="OB.step=1;renderOnboarding()">시작하기</button>${S.children.length?'':`<button class="btn ghost block" style="margin-top:8px" onclick="loadDemo()">예시 데이터로 먼저 둘러보기</button>`}${back}`;
+  if(st===1)body=`<h1>아이를 소개해 주세요</h1><p class="muted">이름 대신 애칭도 좋아요. 정보는 이 기기에만 저장돼요.</p>
+    <label class="lb">이름 또는 애칭</label><input type="text" id="obN" value="${esc(OB.name)}" placeholder="예: 콩이">
+    <label class="lb">태어난 해·달</label><input type="month" id="obB" value="${OB.birth}">
+    <label class="lb">성별 (선택)</label><div class="seg">${['남','여',''].map(x=>`<button class="${OB.sex===x?'on':''}" onclick="OB.name=$('#obN').value;OB.birth=$('#obB').value;OB.sex='${x}';renderOnboarding()">${x||'선택 안 함'}</button>`).join('')}</div>
+    <button class="btn pri block" style="margin-top:22px" onclick="OB.name=$('#obN').value.trim();OB.birth=$('#obB').value;if(!OB.name){toast('이름이나 애칭을 적어 주세요');return}OB.step=2;renderOnboarding()">다음</button>`;
+  if(st===2)body=`<h1>요즘 잘 먹는 음식을<br>골라 주세요</h1><p class="muted">숲의 첫 나무가 돼요. 나중에 언제든 바꿀 수 있어요.</p>
+    <div id="obF">${GK.map(g=>`<div style="margin-top:10px"><span class="muted" style="font-size:12.5px;font-weight:700">${GROUPS[g].e} ${GROUPS[g].n}</span><br>${FOODS.filter(f=>f.g===g).map(f=>`<button class="chip ${OB.safe.includes(f.name)?'on':''}" data-n="${esc(f.name)}" onclick="this.classList.toggle('on')">${f.e} ${esc(f.name)}</button>`).join('')}</div>`).join('')}</div>
+    <button class="btn pri block" style="margin-top:18px;position:sticky;bottom:12px" onclick="OB.safe=[...document.querySelectorAll('#obF .chip.on')].map(c=>c.dataset.n);OB.step=3;renderOnboarding()">다음</button>`;
+  if(st===3)body=`<h1>식감·온도·색,<br>어떤 걸 좋아하나요?</h1><p class="muted">모르는 건 「보통」으로 두셔도 돼요.</p>
+    <div class="card"><div class="sense">${SENSE.map(x=>`<span style="font-size:14px">${x.n}</span><div class="tri">${[[0,'어려워요'],[1,'보통'],[2,'좋아해요']].map(([v,l])=>`<button class="v${v} ${(OB.sense[x.k]??1)===v?'on':''}" onclick="OB.sense['${x.k}']=${v};renderOnboarding()">${l}</button>`).join('')}</div>`).join('')}</div></div>
+    <button class="btn pri block" style="margin-top:18px" onclick="finishOB()">한입숲 시작하기 🌱</button>`;
+  $('#app').innerHTML=`<div class="ob">${st?`<div class="dots">${[1,2,3].map(i=>`<i class="${i===st?'on':''}"></i>`).join('')}</div><button class="btn sm ghost" onclick="OB.step--;renderOnboarding()">← 이전</button>`:''}${body}</div>`;window.scrollTo(0,0)}
+function finishOB(){const c={id:uid(),name:OB.name,birth:OB.birth,sex:OB.sex,safe:OB.safe,refuse:[],allergy:[],sense:OB.sense};S.children.push(c);S.activeId=c.id;S._addKid=0;save();OB={step:0,name:'',birth:'',sex:'',safe:[],sense:{}};TAB='home';render();celebrate(`${c.name}의 숲이 생겼어요!`,'잘 먹는 음식이 첫 나무가 되었어요. 오늘 한 끼부터 기록해 볼까요?',c.safe.slice(0,5))}
+
+/* ---------- 예시 데이터 ---------- */
+function loadDemo(){if(S.children.length&&!confirm('예시 아이 「콩이」를 추가할까요? 지금 기록은 그대로 남아요.'))return;
+  let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+  const c={id:uid(),name:'콩이',birth:(new Date().getFullYear()-6)+'-03',sex:'남',safe:['흰쌀밥','구운김','치킨너겟','감자튀김','식빵','크래커','바나나','흰우유','달걀프라이'],refuse:['시금치나물','버섯볶음','가지볶음'],allergy:['땅콩'],
+    sense:{'tx:바삭':2,'tx:촉촉':0,'tx:걸쭉':0,'tx:부드러움':1,'c:초록':0,'c:노랑':2,'c:갈색':2,'c:하양':2,'tp:미지근':2,'f:새콤':0}};
+  S.children.push(c);S.activeId=c.id;const t=ymd();
+  for(let i=13;i>=0;i--){if(i===9||i===4)continue;const d=addDays(t,-i);
+    const plan=[['아침',['식빵','흰우유'],'08:10'],['점심',['흰쌀밥','구운김','달걀프라이'],'12:30'],['저녁',['흰쌀밥','치킨너겟',rnd()>.6?'오이':'감자튀김'],'18:40'],['간식',[rnd()>.5?'바나나':'크래커'],'15:30']];
+    plan.forEach(([slot,fs,tm])=>{if(i===0&&slot==='저녁')return;S.meals.push({id:uid(),childId:c.id,date:d,time:tm,slot,items:fs.map(f=>({food:f,amt:[100,100,75,50,100][Math.floor(rnd()*5)]})),note:slot==='저녁'&&i===6?'너겟을 막대 모양으로 잘라 주니 손으로 집었어요':''})})}
+  S.meals.push({id:uid(),childId:c.id,date:addDays(t,-3),time:'18:20',slot:'저녁',items:[{food:'생선까스',amt:25},{food:'흰쌀밥',amt:100}],note:'너겟 옆에 생선까스 한 조각, 한 입 먹고 뱉었지만 괜찮았어요'});
+  S.trials.push({id:uid(),childId:c.id,base:'치킨너겟',dim:'tx',target:'생선까스',idea:'처음에는 「치킨너겟」 옆에 「생선까스」를 아주 조금만 함께 놓아 주세요.',status:'진행',created:addDays(t,-10),steps:[{date:addDays(t,-10),level:1,note:''},{date:addDays(t,-8),level:2,note:'포크로 콕콕'},{date:addDays(t,-6),level:3,note:''},{date:addDays(t,-3),level:5,note:'한 입 먹고 뱉음'}]});
+  S.trials.push({id:uid(),childId:c.id,base:'감자튀김',dim:'c',target:'고구마튀김',idea:'감자튀김 옆에 고구마튀김 두 개만.',status:'진행',created:addDays(t,-5),steps:[{date:addDays(t,-5),level:1,note:''},{date:addDays(t,-2),level:2,note:''}]});
+  S.trials.push({id:uid(),childId:c.id,base:'크래커',dim:'g',target:'사과칩',idea:'',status:'성공',created:addDays(t,-20),steps:[{date:addDays(t,-20),level:2,note:''},{date:addDays(t,-17),level:4,note:''},{date:addDays(t,-14),level:6,note:''},{date:addDays(t,-12),level:6,note:'간식으로 먹음'}]});
+  c.safe.push('사과칩');save();TAB='home';render();toast('예시 데이터를 불러왔어요')}
+
+/* ---------- 설치 ---------- */
+const isNative=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+function installBtn(){if(isNative||isStandalone())return'';return `<button class="btn sm pri" onclick="doInstall()">📲 홈 화면에 앱 설치</button>`}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e});
+async function doInstall(){if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;return}
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  sheet(`<h3>📲 앱으로 설치하기</h3>${ios?`<div class="hint">① Safari 아래쪽 <b>공유 버튼(□↑)</b>을 눌러요<br>② <b>「홈 화면에 추가」</b>를 골라요<br>③ 홈 화면의 한입숲 아이콘으로 열어요</div>`:`<div class="hint">① 브라우저 메뉴(⋮)를 눌러요<br>② <b>「앱 설치」</b> 또는 <b>「홈 화면에 추가」</b>를 골라요</div><p class="muted" style="font-size:13px">안드로이드 설치 파일(APK)은 <a href="intro.html#download" style="color:var(--green)">소개 페이지</a>에서 받을 수 있어요.</p>`}<button class="btn block" style="margin-top:12px" onclick="closeSheet()">닫기</button>`)}
+if('serviceWorker' in navigator&&!isNative&&location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+
+render();
+</script>
+</body>
+</html>
