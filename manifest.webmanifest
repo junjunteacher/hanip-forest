@@ -16,6 +16,7 @@
     {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ],
   "screenshots": [
+    {"src": "screens/chat.png", "sizes": "430x932", "type": "image/png", "form_factor": "narrow"},
     {"src": "screens/home.png", "sizes": "430x932", "type": "image/png", "form_factor": "narrow"},
     {"src": "screens/ladder.png", "sizes": "430x932", "type": "image/png", "form_factor": "narrow"}
   ]

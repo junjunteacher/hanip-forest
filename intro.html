@@ -65,7 +65,8 @@ section{padding:84px 0}
 .shot h3{margin:2px 0 14px;font-size:19px;letter-spacing:-.5px;line-height:1.3}
 .shot .phone{width:250px;margin:0 auto;padding:8px;border-radius:34px}
 .shot .phone img{border-radius:27px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media(max-width:1100px){.grid{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:900px){.grid{grid-template-columns:1fr 1fr}.hero .wrap{grid-template-columns:1fr}.hero .phone{display:none}}
 @media(max-width:560px){.grid{grid-template-columns:1fr}}
 .f{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 8px 24px rgba(60,50,20,.06)}
@@ -117,7 +118,8 @@ footer{background:var(--night);color:#C9D3B8;padding:40px 0;font-size:14px;text-
 <section id="feat"><div class="wrap">
 <div class="sh"><div class="ey">한 장이면 기록 끝</div><h2>매일 쓰기 쉬운 화면</h2><p>사진 한 장, 먹은 양은 다섯 칸 중 하나. 점수는 매기지 않아요.</p></div>
 <div class="shots">
-<div class="shot"><div class="cap">기록한 날마다 별이 떠요</div><h3>오늘의 식사를<br>한눈에</h3><div class="phone"><img src="screens/home.png" alt="오늘 화면"></div></div>
+<div class="shot"><div class="cap">말로 하면 기록 끝</div><h3>그릇이와 대화로<br>기록하고 물어봐요</h3><div class="phone"><img src="screens/chat.png" alt="그릇이 대화 화면"></div></div>
+<div class="shot"><div class="cap">7가지 영양소를 한눈에</div><h3>오늘 무엇이<br>비어 있는지</h3><div class="phone"><img src="screens/home.png" alt="오늘 화면"></div></div>
 <div class="shot"><div class="cap">먹기 전 · 먹은 후</div><h3>사진으로 먹은 양을<br>가늠해요</h3><div class="phone"><img src="screens/record.png" alt="기록 화면"></div></div>
 <div class="shot"><div class="cap">7단계 한입 도전</div><h3>하나씩 자라는<br>우리 아이의 숲</h3><div class="phone"><img src="screens/ladder.png" alt="한입 도전 화면"></div></div>
 <div class="shot"><div class="cap">어떤 영양을 채웠는지</div><h3>비어 있는 영양을<br>닮은 음식으로</h3><div class="phone"><img src="screens/report.png" alt="영양 화면"></div></div>
@@ -125,6 +127,8 @@ footer{background:var(--night);color:#C9D3B8;padding:40px 0;font-size:14px;text-
 <div class="shot"><div class="cap">식감·온도·색</div><h3>감각 지도로<br>맞춤 추천</h3><div class="phone"><img src="screens/kid.png" alt="우리 아이 화면"></div></div>
 </div>
 <div class="grid" style="margin-top:30px">
+<div class="f"><div class="ic">💬</div><h3>그릇이와 대화</h3><p>「점심에 밥이랑 너겟 반 먹었어」라고 말하면 음식·끼니·먹은 양을 알아듣고 기록해요. 「칼슘 많은 음식」, 「다음 끼니 추천」, 「생선까스 만졌어」도 알아들어요. 음성 입력도 돼요.</p></div>
+<div class="f"><div class="ic">🥗</div><h3>7가지 영양소</h3><p>에너지·단백질·칼슘·철분·비타민A·비타민C·식이섬유를 아이 나이에 맞는 하루 참고량과 비교해 보여 주고, 가장 비어 있는 영양소를 잘 먹는 음식으로 채우는 방법을 알려 줘요.</p></div>
 <div class="f"><div class="ic">🪜</div><h3>7단계 한입 도전</h3><p>보기 → 만지기 → 냄새 → 입술·혀 → 한 입 → 조금 → 많이. 먹지 않은 날도 "다가간 만큼" 기록해요.</p></div>
 <div class="f"><div class="ic">🔗</div><h3>한 가지만 바꾸는 추천</h3><p>잘 먹는 음식을 고르고 식감·온도·모양·색·맛·조리법 중 하나를 고르면, 나머지는 닮은 음식을 골라 이유와 함께 보여 줘요.</p></div>
 <div class="f"><div class="ic">🧭</div><h3>감각 지도</h3><p>바삭함·촉촉함·온도·색 선호를 한 화면에 모아 두고, 어려워하는 감각은 추천에서 자동으로 뒤로 미뤄요.</p></div>
@@ -153,7 +157,8 @@ footer{background:var(--night);color:#C9D3B8;padding:40px 0;font-size:14px;text-
 <div class="sh"><div class="ey">사용 설명서</div><h2>이렇게 써 보세요</h2><p>처음 5분이면 충분해요.</p></div>
 <div class="steps">
 <div class="step"><div><h3>아이 소개하기</h3><p>애칭·태어난 해와 달을 적고, 요즘 잘 먹는 음식을 골라요. 고른 음식이 숲의 첫 나무가 돼요. 식감·온도·색 선호(감각 지도)도 알려 주세요. 모르면 「보통」으로 두면 돼요.</p></div></div>
-<div class="step"><div><h3>식사 기록하기 (가운데 ＋ 버튼)</h3><p>먹기 전 사진을 찍고, 음식을 검색하거나 「자주 먹는 음식」을 눌러 담아요. 먹은 후 사진까지 찍으면 먹은 양이 자동으로 제안돼요. 사진 없이 음식만 골라도 괜찮아요.</p></div></div>
+<div class="step"><div><h3>그릇이에게 말로 기록하기</h3><p>첫 화면 「그릇이」 탭에 「아침에 빵이랑 우유 다 먹었어」처럼 적거나 🎤로 말하면, 음식과 영양소가 정리된 카드가 나와요. 먹은 양을 고치고 「기록하기」를 누르면 끝이에요. 「어제 저녁」처럼 날짜도 알아들어요.</p></div></div>
+<div class="step"><div><h3>사진과 함께 기록하기 (가운데 ＋ 버튼)</h3><p>먹기 전 사진을 찍고, 음식을 검색하거나 「자주 먹는 음식」을 눌러 담아요. 먹은 후 사진까지 찍으면 먹은 양이 자동으로 제안돼요. 사진 없이 음식만 골라도 괜찮아요.</p></div></div>
 <div class="step"><div><h3>한입 도전 만들기</h3><p>「한입 도전」 탭 → 새 도전 → 시작 음식 → 바꿀 것 한 가지(식감·온도·모양·색·맛·조리법·영양 채우기)를 고르면 후보 3개가 이유와 함께 나와요. 하나를 고르면 도전이 시작돼요.</p></div></div>
 <div class="step"><div><h3>시도할 때마다 단계 기록</h3><p>「오늘 기록」을 눌러 그날 가장 많이 다가간 단계를 골라요. 식사 기록에 도전 음식이 들어 있으면 단계 기록 창이 자동으로 열려요.</p></div></div>
 <div class="step"><div><h3>영양 확인하고 채우기</h3><p>「영양」 탭에서 다섯 식품군을 며칠이나 먹었는지 봐요. 비어 있는 식품군은 잘 먹는 음식과 닮은 후보를 보여 주고, 바로 한입 도전으로 만들 수 있어요.</p></div></div>
@@ -165,6 +170,8 @@ footer{background:var(--night);color:#C9D3B8;padding:40px 0;font-size:14px;text-
 <div class="sh"><div class="ey">자주 묻는 질문</div><h2>궁금한 점</h2></div>
 <details><summary>기록과 사진은 어디에 저장되나요?</summary><p>쓰고 있는 기기(브라우저 또는 앱) 안에만 저장돼요. 서버로 보내지 않고, 외부 AI에도 보내지 않아요. 그래서 앱을 지우면 기록도 사라지니 가끔 「기록 보내기」로 백업해 주세요.</p></details>
 <details><summary>회원가입이 필요한가요?</summary><p>아니요. 처음 열면 아이 소개만 하고 바로 시작해요.</p></details>
+<details><summary>그릇이는 AI인가요? 대화 내용이 밖으로 나가나요?</summary><p>그릇이는 기기 안에서 돌아가는 규칙 기반 도우미예요. 음식 이름·끼니·먹은 양·도전 단계 같은 말을 알아듣고 답하며, 대화 내용을 외부 AI나 서버로 보내지 않아요.</p></details>
+<details><summary>영양소 수치는 얼마나 정확한가요?</summary><p>음식마다 아이 1회 제공량 기준 대략값을 넣어 계산하고, 2020 한국인 영양소 섭취기준을 바탕으로 한 나이별 참고량과 비교해요. 실제 양·조리법에 따라 달라지니 경향을 보는 용도로 써 주세요.</p></details>
 <details><summary>추천 음식은 어떻게 고르나요?</summary><p>음식마다 식품군·식감·온도·색·맛·조리법을 정리해 두고, 잘 먹는 음식과 고른 한 가지만 다르고 나머지는 최대한 같은 음식을 찾아요. 감각 지도에서 어려워한다고 한 감각, 피하는 음식, 알레르기 재료가 들어간 음식은 뒤로 빼요.</p></details>
 <details><summary>사진으로 먹은 양은 얼마나 정확한가요?</summary><p>접시 위 음식이 차지하는 면적을 비교한 참고값이에요. 조명·각도에 따라 달라질 수 있어 언제든 손으로 고칠 수 있어요.</p></details>
 <details><summary>의사나 영양사 상담을 대신할 수 있나요?</summary><p>아니요. 한입숲은 보호자의 기록을 돕는 도구이고 의학적 진단·치료를 대신하지 않아요. 체중·성장·영양이 걱정되면 소아청소년과나 영양사와 상의해 주세요. 상담용 리포트가 그 대화를 도울 수 있어요.</p></details>
